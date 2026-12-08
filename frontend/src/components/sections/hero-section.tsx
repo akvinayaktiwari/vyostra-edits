@@ -6,11 +6,11 @@ import { BrandTile } from '../ui/primitives'
 function Badges(): JSX.Element {
   return (
     <div className="flex flex-wrap justify-center gap-2">
-      <a href="#mcp" className="flex h-[34px] items-center gap-2 rounded-full bg-white pl-1.5 pr-3 text-[14px] shadow-[0_0_0_1px_rgba(15,15,15,0.08)]">
-        <span className="rounded-full bg-brand px-2 py-0.5 text-[12px] font-medium text-white">New</span>The Vyostra Edits MCP for Claude is here <ArrowRight className="h-3.5 w-3.5" />
+      <a href="#mcp" className="flex min-h-[34px] items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 text-left text-[13px] sm:text-[14px] shadow-[0_0_0_1px_rgba(15,15,15,0.08)]">
+        <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-[12px] font-medium text-white">New</span>The Vyostra Edits MCP for Claude is here <ArrowRight className="h-3.5 w-3.5" />
       </a>
-      <span className="flex h-[34px] items-center gap-2 rounded-full bg-brand-soft pl-1.5 pr-3 text-[14px] shadow-[0_0_0_1px_rgba(124,58,237,0.18)]">
-        <span className="rounded-full bg-brand px-2 py-0.5 text-[12px] font-medium text-white">Best</span>AI editor for short-form video: Reels, Shorts and TikTok
+      <span className="flex min-h-[34px] items-center gap-2 rounded-full bg-brand-soft py-1 pl-1.5 pr-3 text-left text-[13px] sm:text-[14px] shadow-[0_0_0_1px_rgba(124,58,237,0.18)]">
+        <span className="shrink-0 rounded-full bg-brand px-2 py-0.5 text-[12px] font-medium text-white">Best</span>AI editor for short-form video: Reels, Shorts and TikTok
       </span>
     </div>
   )
@@ -20,7 +20,7 @@ function Headline(): JSX.Element {
   return (
     <h1 className="h-hero mx-auto mt-7 max-w-[960px]">
       <span className="block">Claude <span className="mx-1 inline-flex h-[0.86em] w-[0.86em] translate-y-[0.08em] items-center justify-center rounded-[0.2em] bg-[#f3ece4] align-baseline shadow-[0_6px_14px_-6px_rgba(0,0,0,0.3)]"><Sparkles className="h-[0.5em] w-[0.5em] text-[#d97757]" /></span> can&apos;t edit video.</span>
-      <span className="block"><span className="text-ink/50">So we gave it</span> <BrandTile color="violet" size={60} tilt={-8} className="mx-1 -mt-3 align-middle" /> <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">superpowers.</span></span>
+      <span className="block"><span className="text-ink/50">So we gave it</span> <BrandTile color="violet" size={60} tilt={-8} className="mx-1 -mt-3 align-middle max-sm:!h-[42px] max-sm:!w-[42px] max-sm:!min-w-[42px]" /> <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">superpowers.</span></span>
     </h1>
   )
 }
@@ -63,7 +63,7 @@ function LayerParade(): JSX.Element {
 
 export function HeroSection(): JSX.Element {
   return (
-    <section className="pt-[84px] text-center">
+    <section className="pt-6 text-center sm:pt-[84px]">
       <div className="wrap">
         <Badges />
         <Headline />
