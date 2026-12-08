@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { CheckCircle2, Copy, Loader2, X } from 'lucide-react'
+import { SUPPORT_EMAIL } from '../content/site-content'
+import { useCheckout } from '../hooks/use-checkout'
+import { useRazorpayPayment } from '../hooks/use-razorpay-payment'
+import type { UseRazorpayPayment } from '../hooks/use-razorpay-payment'
+import { formatPrice } from '../lib/pricing'
+import type { PlanId } from '../types/pricing'
+
+const PLAN_NAME: Record<PlanId, string> = { monthly: 'Monthly', yearly: 'Yearly', lifetime: 'Lifetime' }
+
+function SuccessView({ payment }: { payment: UseRazorpayPayment }): JSX.Element {
+  const [copied, setCopied] = useState(false)
+  const key = payment.result?.licenseKey ?? ''
+  async function copy(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(key)
+      setCopied(true)
+    } catch (error) {
+      console.warn('[checkout] clipboard unavailable', error)
+    }
+  }
+  return (
+    <div className="text-center">
+      <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
+      <h2 className="mt-4 text-2xl font-semibold">You&apos;re in!</h2>
+      <p className="mt-2 text-sm text-muted">Your licence for {payment.result?.email}. Keep it safe, because you&apos;ll need it to sign in.</p>
+      <button onClick={() => void copy()} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand bg-brand-soft px-4 py-3 font-mono text-lg font-semibold text-brand">
+        {key} <Copy className="h-4 w-4" />
+      </button>
+      <p className="mt-1 h-4 text-xs text-emerald-600">{copied ? 'Copied' : ''}</p>
+      <a href="/docs" className="btn-dark mt-4 w-full">Install Vyostra Edits</a>
+    </div>
+  )
+}
+
+function PriceLine({ plan }: { plan: PlanId }): JSX.Element {
+  const { pricing, currency } = useCheckout()
+  if (plan !== 'lifetime') {
+    const amount = plan === 'monthly' ? pricing.monthly[currency] : pricing.yearly[currency]
+    return <p className="mt-2 text-4xl font-bold">{formatPrice(amount, currency)}<span className="text-base font-normal text-muted">/{plan === 'monthly' ? 'month' : 'year'}</span></p>
+  }
+  const offer = pricing.lifetime
+  return (
+    <div className="mt-2">
+      <p className="text-4xl font-bold">{formatPrice(offer.price[currency], currency)} <s className="text-lg font-normal text-muted">{formatPrice(offer.fullPrice[currency], currency)}</s></p>
+      <p className="text-sm text-muted">One payment, yours forever{offer.slotsLeft !== null ? ` · ${offer.slotsLeft} slots left at this price` : ''}</p>
+    </div>
+  )
+}
+
+function CheckoutForm({ plan, payment }: { plan: PlanId; payment: UseRazorpayPayment }): JSX.Element {
+  const { currency } = useCheckout()
+  const [email, setEmail] = useState('')
+  const busy = payment.stage === 'starting' || payment.stage === 'paying' || payment.stage === 'verifying'
+  function submit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault()
+    void payment.pay(plan, currency, email)
+  }
+  return (
+    <form onSubmit={submit} className="text-center">
+      <img src="/logo-mark.png" alt="" className="mx-auto h-10 w-10" />
+      <h2 className="mt-3 text-2xl font-semibold">Vyostra Edits {PLAN_NAME[plan]}</h2>
+      <PriceLine plan={plan} />
+      <label className="mt-6 block text-left text-sm font-medium">Email for your licence
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5 w-full rounded-xl border border-line px-4 py-3 outline-none focus:border-brand" />
+      </label>
+      {payment.error ? <p className="mt-3 rounded-xl bg-rose-50 px-4 py-3 text-left text-sm text-rose-700">{payment.error}</p> : null}
+      <button type="submit" disabled={busy} className="btn-dark mt-5 w-full disabled:opacity-60">
+        {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {payment.stage === 'verifying' ? 'Confirming payment…' : 'Opening checkout…'}</> : payment.stage === 'failed' ? 'Try again' : 'Continue to payment'}
+      </button>
+      <p className="mt-3 text-xs text-muted">Secure checkout by Razorpay. Questions? {SUPPORT_EMAIL}</p>
+    </form>
+  )
+}
+
+function ModalBody({ plan, onClose }: { plan: PlanId; onClose: () => void }): JSX.Element {
+  const payment = useRazorpayPayment()
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-paper" aria-label="Close"><X className="h-5 w-5" /></button>
+        {payment.stage === 'success' ? <SuccessView payment={payment} /> : <CheckoutForm plan={plan} payment={payment} />}
+      </div>
+    </div>
+  )
+}
+
+/** Keyed by plan, so payment state starts fresh every time a plan is opened. */
+export function CheckoutModal(): JSX.Element | null {
+  const { openPlan, closeCheckout } = useCheckout()
+  if (!openPlan) return null
+  return <ModalBody key={openPlan} plan={openPlan} onClose={closeCheckout} />
+}
