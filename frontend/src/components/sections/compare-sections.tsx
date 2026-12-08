@@ -70,7 +70,8 @@ export function CompareSection(): JSX.Element {
   return (
     <section id="compare" className="wrap sec">
       <CenteredHeading color="orange" eyebrow="Compare" title={<>Why not just use CapCut<br />or hire an editor?</>} lede="Vyostra Edits does the whole edit for you like an editor would, keeps every cut in your hands like an app, and Lifetime is one payment." />
-      <Reveal className="tray mt-10 overflow-x-auto p-2.5 pt-8"><div className="rounded-[20px] bg-white pb-2"><CompareTable /></div></Reveal>
+      <p className="mt-8 text-center text-[13px] text-muted md:hidden">Swipe the table sideways to compare →</p>
+      <Reveal className="tray mt-3 overflow-x-auto p-2.5 pt-8 md:mt-10"><div className="rounded-[20px] bg-white pb-2"><CompareTable /></div></Reveal>
     </section>
   )
 }

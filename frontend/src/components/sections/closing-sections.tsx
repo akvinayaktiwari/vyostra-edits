@@ -54,7 +54,7 @@ export function InstallSection(): JSX.Element {
           </div>
         ))}
       </Reveal>
-      <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[14px] text-muted">{REQUIREMENTS.map((r) => <span key={r} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-brand" />{r}</span>)}</div>
+      <div className="mx-auto mt-6 flex w-fit max-w-full flex-col gap-y-2 text-left text-[14px] text-muted sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6">{REQUIREMENTS.map((r) => <span key={r} className="flex items-start gap-1.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{r}</span>)}</div>
     </section>
   )
 }
