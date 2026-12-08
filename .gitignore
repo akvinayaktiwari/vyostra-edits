@@ -5,3 +5,7 @@ dist/
 *.log
 .DS_Store
 lambda.zip
+
+# Local-only reference videos: never commit or deploy
+frontend/public/videos/*.mp4
+frontend/public/videos/reel/

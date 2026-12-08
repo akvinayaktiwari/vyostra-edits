@@ -82,16 +82,16 @@ export function FaqSection(): JSX.Element {
   )
 }
 
+/** Local-only reel files: public/videos/reel/01.mp4 … (gitignored). */
+const REEL_COUNT = 43
+
 function ReelCard({ index }: { index: number }): JSX.Element {
   const s = SKILLS[index % SKILLS.length]
   if (!s) return <></>
+  const file = `reel/${String((index % REEL_COUNT) + 1).padStart(2, '0')}`
   return (
-    <div className="relative w-[196px] shrink-0 rounded-[14px] bg-[#16161a] p-3 ring-1 ring-white/5">
-      <p className="text-center text-[17px] font-semibold uppercase tracking-tight text-amber-200">✳ Edited by AI</p>
-      <div className="relative mt-2 h-[240px]">
-        <div className="absolute right-0 top-0 w-[120px] overflow-hidden rounded-[10px] ring-1 ring-white/20"><Clip src={s.slug} gradient={s.gradient} caption={s.caption} small /></div>
-        <div className="absolute bottom-0 left-0 w-[80px] -rotate-6 overflow-hidden rounded-[8px] ring-1 ring-white/20"><Clip src="raw" gradient="from-stone-400 to-stone-700" /></div>
-      </div>
+    <div className="w-[196px] shrink-0 overflow-hidden rounded-[14px] bg-[#16161a] ring-1 ring-white/10">
+      <Clip src={file} gradient={s.gradient} className="!aspect-[196/300]" />
     </div>
   )
 }
@@ -103,7 +103,7 @@ export function ClosingCta(): JSX.Element {
       <div className="overflow-hidden rounded-[32px] bg-[radial-gradient(80%_60%_at_50%_0%,#211a3a_0%,#0b0b0c_60%)] pb-20 pt-24 text-center">
         <h2 className="px-6 text-[clamp(52px,7vw,92px)] leading-none tracking-[-0.05em] text-white">Edit your videos<br />like these.</h2>
         <p className="mx-auto mt-6 max-w-[520px] px-6 text-[18px] text-white/65">Every short here started as a raw, unedited clip. Add Vyostra Edits to Claude and make yours.</p>
-        <div className="mt-12 flex w-max gap-3 animate-marquee">{Array.from({ length: 18 }, (_, i) => <ReelCard key={i} index={i} />)}</div>
+        <div className="mt-12 flex w-max gap-3 animate-marquee">{Array.from({ length: REEL_COUNT * 2 }, (_, i) => <ReelCard key={i} index={i} />)}</div>
         <p className="mx-auto mt-12 max-w-[640px] px-6 text-[18px] text-white/65">Lifetime is {usd(pricing.lifetime.price)} once at the launch price, instead of {usd(pricing.lifetime.fullPrice)}. Download right after you buy.</p>
         <div className="mt-7 flex justify-center gap-3">
           <a href="#mcp" className="btn bg-white text-ink shadow-[0_10px_30px_-10px_rgba(255,255,255,0.5)]">Download Vyostra Edits</a>
