@@ -36,19 +36,25 @@ export interface Skill {
   isNew?: boolean
   gradient: string
   caption: string
+  /** The unedited clip this skill's edit was made from: /videos/raw/<rawClip>.mp4 */
+  rawClip: string
+  /** Shown under the BEFORE clip, e.g. "Raw clip · 0:15". */
+  beforeText: string
+  /** Shown under the AFTER clip, e.g. "0:12". */
+  afterLen: string
 }
 
 /** Videos load from /videos/<slug>.mp4 when present (see public/videos/README.md). */
 export const SKILLS: readonly Skill[] = [
-  { slug: 'marquee', name: 'Marquee', tagline: 'One giant word behind you on every phrase', isNew: true, gradient: 'from-amber-300 via-orange-500 to-rose-600', caption: 'every word' },
-  { slug: 'slice', name: 'Slice', tagline: 'Words between you and the wall, plus charts', gradient: 'from-zinc-700 via-stone-600 to-amber-700', caption: 'hooked' },
-  { slug: 'vortex', name: 'Vortex', tagline: 'Glass ribbon and floating cards behind you', gradient: 'from-emerald-400 via-teal-700 to-zinc-900', caption: 'every day' },
-  { slug: 'newsprint', name: 'Newsprint', tagline: 'A cut-out story film from a script, no camera', isNew: true, gradient: 'from-sky-200 via-amber-100 to-stone-400', caption: '410 days' },
-  { slug: 'noir', name: 'Noir', tagline: 'Huge neon words slam in behind your head', gradient: 'from-blue-700 via-indigo-950 to-black', caption: 'new' },
-  { slug: 'whiteboard', name: 'Whiteboard', tagline: 'Cards on a paper board, marked by hand', gradient: 'from-stone-50 via-orange-50 to-amber-100', caption: 'the next platform' },
-  { slug: 'velvet', name: 'Velvet', tagline: 'Velvet studio, glass cards, a soft gold glow', isNew: true, gradient: 'from-rose-700 via-red-900 to-stone-950', caption: 'another' },
-  { slug: 'neon', name: 'Neon', tagline: 'Gold word behind you, karaoke captions', gradient: 'from-zinc-800 via-zinc-900 to-yellow-700', caption: 'explorer' },
-  { slug: 'polaroid', name: 'Polaroid', tagline: 'Film grain, light leaks and retro frames', gradient: 'from-yellow-200 via-amber-500 to-orange-700', caption: 'retro' },
+  { slug: 'marquee', name: 'Marquee', tagline: 'One giant word behind you on every phrase', isNew: true, gradient: 'from-amber-300 via-orange-500 to-rose-600', caption: 'every word', rawClip: 'marquee', beforeText: 'Raw clip · 0:15', afterLen: '0:12' },
+  { slug: 'slice', name: 'Slice', tagline: 'Words between you and the wall, plus charts', gradient: 'from-zinc-700 via-stone-600 to-amber-700', caption: 'hooked', rawClip: 'slice', beforeText: 'Raw clip · 0:23', afterLen: '0:23' },
+  { slug: 'vortex', name: 'Vortex', tagline: 'Glass ribbon and floating cards behind you', gradient: 'from-emerald-400 via-teal-700 to-zinc-900', caption: 'every day', rawClip: 'vortex', beforeText: 'Raw clip · 0:18', afterLen: '0:14' },
+  { slug: 'newsprint', name: 'Newsprint', tagline: 'A cut-out story film from a script, no camera', isNew: true, gradient: 'from-sky-200 via-amber-100 to-stone-400', caption: '410 days', rawClip: 'script', beforeText: 'Script · 11 lines', afterLen: '0:39' },
+  { slug: 'noir', name: 'Noir', tagline: 'Huge neon words slam in behind your head', gradient: 'from-blue-700 via-indigo-950 to-black', caption: 'new', rawClip: 'glasses', beforeText: 'Raw clip · 0:09', afterLen: '0:09' },
+  { slug: 'whiteboard', name: 'Whiteboard', tagline: 'Cards on a paper board, marked by hand', gradient: 'from-stone-50 via-orange-50 to-amber-100', caption: 'the next platform', rawClip: 'interview', beforeText: 'Raw clip · 0:27', afterLen: '0:27' },
+  { slug: 'velvet', name: 'Velvet', tagline: 'Velvet studio, glass cards, a soft gold glow', isNew: true, gradient: 'from-rose-700 via-red-900 to-stone-950', caption: 'another', rawClip: 'velvet', beforeText: 'Raw clip · 0:12', afterLen: '0:10' },
+  { slug: 'neon', name: 'Neon', tagline: 'Gold word behind you, karaoke captions', gradient: 'from-zinc-800 via-zinc-900 to-yellow-700', caption: 'explorer', rawClip: 'glasses', beforeText: 'Raw clip · 0:09', afterLen: '0:09' },
+  { slug: 'polaroid', name: 'Polaroid', tagline: 'Film grain, light leaks and retro frames', gradient: 'from-yellow-200 via-amber-500 to-orange-700', caption: 'retro', rawClip: 'interview', beforeText: 'Raw clip · 0:27', afterLen: '0:27' },
 ]
 
 export type Mark = 'yes' | 'partial' | 'no'
