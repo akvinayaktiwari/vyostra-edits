@@ -7,9 +7,9 @@ import { useInView } from '../../hooks/use-in-view'
 
 export function Logo({ light = false }: { light?: boolean }): JSX.Element {
   return (
-    <a href="/" className="flex items-center gap-2" aria-label="Vyostra Edits home">
-      <img src="/logo-mark.png" alt="" className="h-8 w-8" />
-      <span className={`text-[19px] font-medium tracking-[-0.02em] ${light ? 'text-white' : 'text-ink'}`}>VyostraEdits</span>
+    <a href="/" className="flex min-w-0 items-center gap-2" aria-label="Vyostra Edits home">
+      <img src="/logo-mark.png" alt="" className="h-8 w-8 shrink-0" />
+      <span className={`truncate text-[17px] font-medium sm:text-[19px] tracking-[-0.02em] ${light ? 'text-white' : 'text-ink'}`}>VyostraEdits</span>
     </a>
   )
 }
