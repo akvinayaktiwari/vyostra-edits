@@ -46,10 +46,10 @@ function TopBar(): JSX.Element {
   return (
     <div className="flex h-10 items-center gap-3 border-b border-white/5 px-3 text-[11px] text-white/60">
       <span className="origin-left scale-[0.7]"><Logo light /></span>
-      <span className="-ml-6 rounded-md bg-white/5 px-2.5 py-1 text-white/80">Turn this podcast clip into a reel ×</span>
-      <Plus className="h-3 w-3" />
-      <span className="ml-auto flex items-center gap-1">▭ 9:16 <ChevronDown className="h-3 w-3" /></span>
-      <span className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-ink">Export ⌘E</span>
+      <span className="-ml-6 hidden rounded-md bg-white/5 px-2.5 py-1 text-white/80 sm:inline">Turn this podcast clip into a reel ×</span>
+      <Plus className="hidden h-3 w-3 sm:block" />
+      <span className="ml-auto flex items-center gap-1 whitespace-nowrap">▭ 9:16 <ChevronDown className="h-3 w-3" /></span>
+      <span className="whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] font-medium text-ink">Export<span className="hidden sm:inline"> ⌘E</span></span>
       <Sun className="h-3.5 w-3.5" />
     </div>
   )
