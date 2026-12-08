@@ -1,4 +1,4 @@
-import type { ApiResult, CheckoutSession, Currency, PlanId, PricingSnapshot, VerifyResult } from '../types/pricing'
+import type { ApiResult, CheckoutSession, PlanId, PricingSnapshot, VerifyResult } from '../types/pricing'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
 
@@ -18,8 +18,8 @@ export function fetchPricing(): Promise<ApiResult<PricingSnapshot>> {
   return request<PricingSnapshot>('/api/pricing')
 }
 
-export function startCheckout(plan: PlanId, currency: Currency, email: string): Promise<ApiResult<CheckoutSession>> {
-  return request<CheckoutSession>('/api/checkout', { method: 'POST', body: JSON.stringify({ plan, currency, email }) })
+export function startCheckout(plan: PlanId, email: string): Promise<ApiResult<CheckoutSession>> {
+  return request<CheckoutSession>('/api/checkout', { method: 'POST', body: JSON.stringify({ plan, email }) })
 }
 
 export interface VerifyPayload {

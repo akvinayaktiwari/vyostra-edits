@@ -1,50 +1,43 @@
-import type { Currency, LifetimeOffer, Price, PricingSnapshot } from '../types/pricing'
+import type { LifetimeOffer, PricingSnapshot } from '../types/pricing'
 
-// Shown before /api/pricing answers (and if it can't be reached), so the page
-// never renders empty prices. The server is the authority at checkout.
+// Shown until /api/pricing answers (or if it can't be reached). The server is the authority at checkout.
 export const FALLBACK_PRICING: PricingSnapshot = {
-  monthly: { USD: 29, INR: 2499 },
-  yearly: { USD: 99, INR: 8299 },
-  lifetime: {
-    price: { USD: 29, INR: 2499 },
-    fullPrice: { USD: 99, INR: 8299 },
-    nextPrice: { USD: 39, INR: 3299 },
-    soldCount: 0,
-    soldInTier: 0,
-    tierCapacity: 260,
-    slotsLeft: 260,
-  },
+  monthly: 29,
+  yearly: 99,
+  lifetime: { price: 29, fullPrice: 99, nextPrice: 39, soldCount: 0, soldInTier: 0, tierCapacity: 540, slotsLeft: 540 },
 }
 
 export interface LadderStep {
+  price: number
   label: string
-  price: Price
+  capacity: number | null
 }
 
 export const LAUNCH_LADDER: readonly LadderStep[] = [
-  { label: 'First 260 buyers', price: { USD: 29, INR: 2499 } },
-  { label: 'Next 50', price: { USD: 39, INR: 3299 } },
-  { label: 'Next 50', price: { USD: 49, INR: 4199 } },
-  { label: 'Next 100', price: { USD: 79, INR: 6699 } },
-  { label: 'Everyone after', price: { USD: 99, INR: 8299 } },
+  { price: 29, label: 'First 540 buyers', capacity: 540 },
+  { price: 39, label: 'Next 50 buyers', capacity: 50 },
+  { price: 49, label: 'Next 50 buyers', capacity: 50 },
+  { price: 79, label: 'Next 100 buyers', capacity: 100 },
+  { price: 99, label: 'Everyone after', capacity: null },
 ]
 
-export function formatPrice(amount: number, currency: Currency): string {
-  const locale = currency === 'INR' ? 'en-IN' : 'en-US'
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount)
+export function usd(amount: number, decimals = 0): string {
+  return `$${amount.toFixed(decimals)}`
 }
 
-export function savingsPercent(monthly: Price, yearly: Price, currency: Currency): number {
-  return Math.round((1 - yearly[currency] / (monthly[currency] * 12)) * 100)
+export function savingsPercent(monthly: number, yearly: number): number {
+  return Math.round((1 - yearly / (monthly * 12)) * 100)
 }
 
 export function tierProgress(offer: LifetimeOffer): number {
   if (!offer.tierCapacity) return 100
-  return Math.min(100, Math.round((offer.soldInTier / offer.tierCapacity) * 100))
+  return Math.min(100, (offer.soldInTier / offer.tierCapacity) * 100)
 }
 
-/** Best guess for the default currency; the visitor can switch. Razorpay charges what the server prices. */
-export function guessCurrency(): Currency {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  return zone === 'Asia/Kolkata' || zone === 'Asia/Calcutta' ? 'INR' : 'USD'
+/** "left" label for a ladder row, given the live offer. */
+export function ladderRowStatus(step: LadderStep, offer: LifetimeOffer): { live: boolean; left: string } {
+  const live = step.price === offer.price
+  if (step.capacity === null) return { live, left: 'Full price' }
+  if (live) return { live, left: `${offer.slotsLeft ?? 0} left` }
+  return { live, left: step.price < offer.price ? 'Sold out' : `${step.capacity} left` }
 }

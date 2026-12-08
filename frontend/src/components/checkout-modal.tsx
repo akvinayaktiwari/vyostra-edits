@@ -5,7 +5,7 @@ import { SUPPORT_EMAIL } from '../content/site-content'
 import { useCheckout } from '../hooks/use-checkout'
 import { useRazorpayPayment } from '../hooks/use-razorpay-payment'
 import type { UseRazorpayPayment } from '../hooks/use-razorpay-payment'
-import { formatPrice } from '../lib/pricing'
+import { usd } from '../lib/pricing'
 import type { PlanId } from '../types/pricing'
 
 const PLAN_NAME: Record<PlanId, string> = { monthly: 'Monthly', yearly: 'Yearly', lifetime: 'Lifetime' }
@@ -36,27 +36,26 @@ function SuccessView({ payment }: { payment: UseRazorpayPayment }): JSX.Element 
 }
 
 function PriceLine({ plan }: { plan: PlanId }): JSX.Element {
-  const { pricing, currency } = useCheckout()
+  const { pricing } = useCheckout()
   if (plan !== 'lifetime') {
-    const amount = plan === 'monthly' ? pricing.monthly[currency] : pricing.yearly[currency]
-    return <p className="mt-2 text-4xl font-bold">{formatPrice(amount, currency)}<span className="text-base font-normal text-muted">/{plan === 'monthly' ? 'month' : 'year'}</span></p>
+    const amount = plan === 'monthly' ? pricing.monthly : pricing.yearly
+    return <p className="mt-2 text-4xl font-medium tracking-tight">{usd(amount)}<span className="text-base font-normal text-muted">/{plan === 'monthly' ? 'month' : 'year'}</span></p>
   }
   const offer = pricing.lifetime
   return (
     <div className="mt-2">
-      <p className="text-4xl font-bold">{formatPrice(offer.price[currency], currency)} <s className="text-lg font-normal text-muted">{formatPrice(offer.fullPrice[currency], currency)}</s></p>
+      <p className="text-5xl font-medium tracking-tight">{usd(offer.price)} <s className="text-xl font-normal text-muted">{usd(offer.fullPrice)}</s></p>
       <p className="text-sm text-muted">One payment, yours forever{offer.slotsLeft !== null ? ` · ${offer.slotsLeft} slots left at this price` : ''}</p>
     </div>
   )
 }
 
 function CheckoutForm({ plan, payment }: { plan: PlanId; payment: UseRazorpayPayment }): JSX.Element {
-  const { currency } = useCheckout()
   const [email, setEmail] = useState('')
   const busy = payment.stage === 'starting' || payment.stage === 'paying' || payment.stage === 'verifying'
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
-    void payment.pay(plan, currency, email)
+    void payment.pay(plan, email)
   }
   return (
     <form onSubmit={submit} className="text-center">

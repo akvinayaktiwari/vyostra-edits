@@ -3,7 +3,7 @@ import { requireEnv, subscriptionPlanEnvName } from '../lib/env.js'
 import { AppError } from '../lib/errors.js'
 import * as purchaseRepository from '../repositories/purchase-repository.js'
 import * as razorpayRepository from '../repositories/razorpay-repository.js'
-import { amountMinorFor, getPricingSnapshot } from './pricing-service.js'
+import { CURRENCY, amountMinorFor, getPricingSnapshot } from './pricing-service.js'
 import { parseCheckoutRequest, parseVerifyRequest } from './request-parsers.js'
 import type { CheckoutRequest, CheckoutSession, PurchaseRecord, VerifyRequest, VerifyResult } from '../types/index.js'
 
@@ -12,7 +12,7 @@ function newPurchase(req: CheckoutRequest, providerId: string, kind: PurchaseRec
     providerId,
     kind,
     plan: req.plan,
-    currency: req.currency,
+    currency: CURRENCY,
     amountMinor,
     email: req.email,
     status: 'created',
@@ -23,21 +23,20 @@ function newPurchase(req: CheckoutRequest, providerId: string, kind: PurchaseRec
 
 async function createLifetimeOrder(req: CheckoutRequest, keyId: string): Promise<CheckoutSession> {
   const snapshot = await getPricingSnapshot()
-  const amountMinor = amountMinorFor('lifetime', req.currency, snapshot)
+  const amountMinor = amountMinorFor('lifetime', snapshot)
   const receipt = `vyo_${Date.now().toString(36)}`
-  const order = await razorpayRepository.createOrder(amountMinor, req.currency, receipt, { plan: 'lifetime', email: req.email })
+  const order = await razorpayRepository.createOrder(amountMinor, CURRENCY, receipt, { plan: 'lifetime', email: req.email })
   await purchaseRepository.savePurchase(newPurchase(req, order.id, 'order', amountMinor))
-  return { kind: 'order', plan: 'lifetime', keyId, orderId: order.id, amountMinor, currency: req.currency }
+  return { kind: 'order', plan: 'lifetime', keyId, orderId: order.id, amountMinor, currency: CURRENCY }
 }
 
 async function createPlanSubscription(req: CheckoutRequest, keyId: string): Promise<CheckoutSession> {
   if (req.plan === 'lifetime') throw new AppError('BAD_REQUEST', 'Lifetime is a one-time order.')
-  const planEnv = subscriptionPlanEnvName(req.plan, req.currency)
-  const planId = process.env[planEnv]
-  if (!planId) throw new AppError('CONFIG_ERROR', `Checkout for ${req.plan} in ${req.currency} is not set up yet.`)
+  const planId = process.env[subscriptionPlanEnvName(req.plan)]
+  if (!planId) throw new AppError('CONFIG_ERROR', `Checkout for the ${req.plan} plan is not set up yet.`)
   const snapshot = await getPricingSnapshot()
   const sub = await razorpayRepository.createSubscription(planId, { plan: req.plan, email: req.email })
-  await purchaseRepository.savePurchase(newPurchase(req, sub.id, 'subscription', amountMinorFor(req.plan, req.currency, snapshot)))
+  await purchaseRepository.savePurchase(newPurchase(req, sub.id, 'subscription', amountMinorFor(req.plan, snapshot)))
   return { kind: 'subscription', plan: req.plan, keyId, subscriptionId: sub.id }
 }
 

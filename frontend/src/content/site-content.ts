@@ -2,18 +2,29 @@
 
 export const SUPPORT_EMAIL: string = import.meta.env.VITE_SUPPORT_EMAIL ?? 'support@vyostra.com'
 
+/** The five layer colours double as the brand "tile" palette used across the page. */
+export const TILE_COLORS = {
+  violet: ['#a78bfa', '#6d28d9'],
+  orange: ['#fdba74', '#ea580c'],
+  cyan: ['#67e8f9', '#0e7490'],
+  pink: ['#f9a8d4', '#be185d'],
+  green: ['#86efac', '#15803d'],
+} as const
+
+export type TileColor = keyof typeof TILE_COLORS
+
 export interface Layer {
   name: string
   blurb: string
-  color: string
+  color: TileColor
 }
 
 export const LAYERS: readonly Layer[] = [
-  { name: 'Cut', blurb: 'Dead air, ums and retakes gone', color: '#7c3aed' },
-  { name: 'Type', blurb: 'Captions that hit on the beat', color: '#f97316' },
-  { name: 'Motion', blurb: 'Graphics built from your words', color: '#06b6d4' },
-  { name: 'Sound', blurb: 'SFX, music and auto-ducking', color: '#ec4899' },
-  { name: 'Camera', blurb: 'Punch-ins, pans and reframes', color: '#22c55e' },
+  { name: 'Cut', blurb: 'Pauses, ums and retakes gone', color: 'violet' },
+  { name: 'Type', blurb: 'Captions on every word', color: 'orange' },
+  { name: 'Motion', blurb: 'Graphics built from what you say', color: 'cyan' },
+  { name: 'Sound', blurb: 'SFX on the beat, music under your voice', color: 'pink' },
+  { name: 'Camera', blurb: 'Punch-ins, pans and reframes', color: 'green' },
 ]
 
 export const WORKS_WITH: readonly string[] = ['Claude Code', 'Claude Desktop', 'ChatGPT (Codex)', 'macOS', 'Windows']
@@ -24,51 +35,56 @@ export interface Skill {
   tagline: string
   isNew?: boolean
   gradient: string
+  caption: string
 }
 
+/** Videos load from /videos/<slug>.mp4 when present (see public/videos/README.md). */
 export const SKILLS: readonly Skill[] = [
-  { slug: 'marquee', name: 'Marquee', tagline: 'Giant words that stand behind you', isNew: true, gradient: 'from-amber-300 via-orange-400 to-rose-500' },
-  { slug: 'slice', name: 'Slice', tagline: 'Hard cuts with split-frame reveals', gradient: 'from-violet-500 via-fuchsia-500 to-pink-400' },
-  { slug: 'vortex', name: 'Vortex', tagline: 'Spinning transitions for high energy', gradient: 'from-sky-400 via-indigo-500 to-violet-600' },
-  { slug: 'newsprint', name: 'Newsprint', tagline: 'Cut-out collage explainers from a script', isNew: true, gradient: 'from-stone-200 via-stone-400 to-stone-700' },
-  { slug: 'noir', name: 'Noir', tagline: 'Moody black and white with bold type', gradient: 'from-zinc-500 via-zinc-800 to-black' },
-  { slug: 'whiteboard', name: 'Whiteboard', tagline: 'Clean explainer with drawn-on diagrams', gradient: 'from-slate-100 via-blue-200 to-blue-400' },
-  { slug: 'velvet', name: 'Velvet', tagline: 'Warm grade, slow push-ins, soft serif', isNew: true, gradient: 'from-rose-800 via-red-900 to-stone-900' },
-  { slug: 'neon', name: 'Neon', tagline: 'Glow captions and synth-wave colour', gradient: 'from-cyan-400 via-violet-600 to-fuchsia-600' },
-  { slug: 'polaroid', name: 'Polaroid', tagline: 'Film grain, light leaks, retro frames', gradient: 'from-yellow-200 via-amber-400 to-orange-600' },
+  { slug: 'marquee', name: 'Marquee', tagline: 'One giant word behind you on every phrase', isNew: true, gradient: 'from-amber-300 via-orange-500 to-rose-600', caption: 'every word' },
+  { slug: 'slice', name: 'Slice', tagline: 'Words between you and the wall, plus charts', gradient: 'from-zinc-700 via-stone-600 to-amber-700', caption: 'hooked' },
+  { slug: 'vortex', name: 'Vortex', tagline: 'Glass ribbon and floating cards behind you', gradient: 'from-emerald-400 via-teal-700 to-zinc-900', caption: 'every day' },
+  { slug: 'newsprint', name: 'Newsprint', tagline: 'A cut-out story film from a script, no camera', isNew: true, gradient: 'from-sky-200 via-amber-100 to-stone-400', caption: '410 days' },
+  { slug: 'noir', name: 'Noir', tagline: 'Huge neon words slam in behind your head', gradient: 'from-blue-700 via-indigo-950 to-black', caption: 'new' },
+  { slug: 'whiteboard', name: 'Whiteboard', tagline: 'Cards on a paper board, marked by hand', gradient: 'from-stone-50 via-orange-50 to-amber-100', caption: 'the next platform' },
+  { slug: 'velvet', name: 'Velvet', tagline: 'Velvet studio, glass cards, a soft gold glow', isNew: true, gradient: 'from-rose-700 via-red-900 to-stone-950', caption: 'another' },
+  { slug: 'neon', name: 'Neon', tagline: 'Gold word behind you, karaoke captions', gradient: 'from-zinc-800 via-zinc-900 to-yellow-700', caption: 'explorer' },
+  { slug: 'polaroid', name: 'Polaroid', tagline: 'Film grain, light leaks and retro frames', gradient: 'from-yellow-200 via-amber-500 to-orange-700', caption: 'retro' },
 ]
 
-export interface Specialist {
-  name: string
-  role: string
-  does: readonly string[]
+export type Mark = 'yes' | 'partial' | 'no'
+
+export interface CompareCell {
+  mark: Mark
+  text: string
 }
 
-export const SPECIALISTS: readonly Specialist[] = [
-  { name: 'Cut', role: 'The editor', does: ['Removes silences and filler words', 'Picks the strongest take', 'Keeps the hook in the first second'] },
-  { name: 'Type', role: 'The typographer', does: ['Word-by-word captions', 'Text that sits behind your head', 'Emphasis on the words that matter'] },
-  { name: 'Motion', role: 'The animator', does: ['Charts, lists and callouts from speech', 'Kinetic titles', 'B-roll placement'] },
-  { name: 'Sound', role: 'The sound designer', does: ['Whooshes and hits on cuts', 'Music that ducks under voice', 'Loudness for phone speakers'] },
-  { name: 'Camera', role: 'The camera operator', does: ['Punch-ins on punchlines', 'Smooth reframes to 9:16', 'Subtle handheld movement'] },
-  { name: 'You', role: 'The director', does: ['Say what you want in plain words', 'Undo any step', 'Nudge anything on the timeline'] },
-]
+export interface Competitor {
+  name: string
+  price: string
+  plan: string
+}
 
-export type Mark = 'yes' | 'no' | 'partial' | string
+// Competitor prices: check each pricing page before publishing (they change).
+export const COMPETITORS: readonly Competitor[] = [
+  { name: 'CapCut', price: '$19.99/mo', plan: 'Pro plan' },
+  { name: 'Descript', price: '$24/mo', plan: 'Hobbyist plan' },
+  { name: 'Opus Clip', price: '$15/mo', plan: 'Starter plan' },
+  { name: 'Freelance editor', price: 'Per video', plan: 'No fixed price' },
+]
 
 export interface CompareRow {
   label: string
-  cells: readonly Mark[]
+  icon: string
+  ours: string
+  cells: readonly CompareCell[]
 }
 
-export const COMPARE_COLUMNS: readonly string[] = ['Vyostra Edits', 'CapCut', 'Descript', 'Opus Clip', 'Freelance editor']
-
-// Keep competitor cells factual and current before launch: check each product's pricing page.
 export const COMPARE_ROWS: readonly CompareRow[] = [
-  { label: 'What you pay', cells: ['One payment, yours forever', 'Monthly plan', 'Monthly plan', 'Monthly plan', 'Per video'] },
-  { label: 'Finished edit from one request', cells: ['yes', 'no', 'partial', 'partial', 'yes'] },
-  { label: "Copies a creator's style", cells: ['yes', 'no', 'no', 'no', 'partial'] },
-  { label: 'Every cut editable by hand', cells: ['yes', 'yes', 'yes', 'partial', 'no'] },
-  { label: 'Where your footage goes', cells: ['Stays on your computer', 'Their app', 'Their cloud', 'Their cloud', 'Their inbox'] },
+  { label: 'What you pay', icon: '$', ours: 'Once, every update included', cells: [{ mark: 'no', text: '$240 every year' }, { mark: 'no', text: '$288 every year' }, { mark: 'no', text: '$180 every year' }, { mark: 'no', text: 'For every video' }] },
+  { label: 'Edits from one request', icon: '✦', ours: 'Cuts, captions, motion, music and colour', cells: [{ mark: 'partial', text: 'Some auto tools' }, { mark: 'partial', text: 'Some AI tools' }, { mark: 'partial', text: 'Clips and captions' }, { mark: 'partial', text: 'Yes, in days' }] },
+  { label: "Copies a creator's style", icon: '◎', ours: 'From their latest reels', cells: [{ mark: 'partial', text: 'Templates only' }, { mark: 'no', text: 'No' }, { mark: 'no', text: 'No' }, { mark: 'partial', text: 'If you brief them well' }] },
+  { label: 'Every cut editable by hand', icon: '✎', ours: 'Real timeline', cells: [{ mark: 'yes', text: 'Yes' }, { mark: 'yes', text: 'Yes' }, { mark: 'partial', text: 'Basic editor' }, { mark: 'partial', text: 'Ask for a revision' }] },
+  { label: 'Where your footage goes', icon: '⌂', ours: 'Stays on your computer', cells: [{ mark: 'partial', text: 'Its app and cloud' }, { mark: 'no', text: 'Their cloud' }, { mark: 'no', text: 'Their cloud' }, { mark: 'no', text: 'Sent to a person' }] },
 ]
 
 export interface FaqItem {
@@ -77,23 +93,23 @@ export interface FaqItem {
 }
 
 export const FAQ: readonly FaqItem[] = [
-  { q: 'What is Vyostra Edits?', a: 'An add-on that teaches Claude and ChatGPT to edit video. You give your AI a raw clip and a sentence, and it hands back a finished vertical short with cuts, captions, motion graphics and sound.' },
-  { q: 'What is an MCP, and why does my AI need one?', a: 'MCP (Model Context Protocol) is how AI apps plug into tools. On its own your AI can describe an edit but cannot make one. The Vyostra Edits MCP gives it a real timeline, a renderer and our editing skills.' },
-  { q: 'How do I add it to Claude or ChatGPT?', a: 'Run the one-line installer for your system, approve the sign-in in your browser, and restart your AI app. The Install section below has the exact steps.' },
-  { q: 'Does it work with ChatGPT?', a: 'Yes, through Codex, which comes with paid ChatGPT plans. It also works in Claude Code and Claude Desktop.' },
-  { q: 'Do I need a separate desktop app?', a: 'No. Everything happens inside the AI app you already use. Videos render on your computer.' },
-  { q: 'What do I give it?', a: 'A raw clip, ideally vertical and 10 to 60 seconds long, plus what you want in plain words. Some skills, like Newsprint, only need a topic or a script.' },
-  { q: 'What do I get back?', a: 'A 1080×1920 MP4 ready for Reels, Shorts and TikTok, plus an editable timeline you can keep changing by chat.' },
-  { q: 'Is it good for short-form video?', a: 'That is all it does. Every skill is tuned for vertical, sound-on, hook-first video that people watch on phones.' },
-  { q: 'Which skill should I pick?', a: 'Talking head or podcast clip: Marquee or Slice. Explainer: Whiteboard or Newsprint. Aesthetic or lifestyle: Velvet, Polaroid or Noir. High energy: Vortex or Neon.' },
-  { q: 'How do I use a skill?', a: 'Name it in your request, for example "use Marquee on ~/Desktop/clip.mp4 and cut the pauses first". Or leave it out and let the agent choose.' },
-  { q: 'Do I need to know how to edit video?', a: 'No. Ask for changes the way you would ask a human editor. If you do know editing, you can open the timeline and adjust any cut by hand.' },
-  { q: 'How long does it take?', a: 'A few minutes for a typical short, depending on clip length and your computer.' },
-  { q: 'Does it upload my videos?', a: 'No. Your footage stays on your computer. Only your text requests go to your AI provider, as they normally would.' },
-  { q: 'How much does it cost?', a: 'Monthly, Yearly, or a one-time Lifetime licence. Lifetime is on a launch price that rises as slots sell out. See Pricing above.' },
-  { q: 'Which payment methods do you accept?', a: 'Cards, UPI, net banking and wallets through Razorpay. International cards are charged in USD.' },
-  { q: 'Can I get a refund?', a: 'Sales are final, so please check the requirements first: macOS 12+ or Windows 10/11 (64-bit), and Claude Code, Claude Desktop or Codex. If a licence fails to unlock, or you were charged twice, email us and we will fix it.' },
-  { q: 'How do I get help?', a: `Email ${SUPPORT_EMAIL}. We reply within 2 business days.` },
+  { q: 'What is Vyostra Edits?', a: 'An MCP for Claude and ChatGPT that turns your raw, unedited short clips into finished shorts: tight cuts, motion graphics, sound effects and premium typography. You add it to Claude Code, Claude Desktop or Codex (ChatGPT) once, and every video is made on your computer.' },
+  { q: 'What is an MCP, and why does Claude need one?', a: 'MCP (Model Context Protocol) is how AI apps plug into tools. On its own, Claude can describe an edit but cannot make one. The Vyostra Edits MCP gives it a real timeline, a renderer and nine editing skills.' },
+  { q: 'How do I add Vyostra Edits to Claude or ChatGPT?', a: 'Paste one line into Claude Code or Codex, or run the installer for your system. Then approve in your browser with the email you bought with. The Install section above has the exact steps.' },
+  { q: 'Does it work with ChatGPT?', a: 'Yes, through Codex, which comes with paid ChatGPT plans.' },
+  { q: 'Do I need the Vyostra Edits desktop app?', a: 'No. Everything happens inside the AI app you already use.' },
+  { q: 'What do I give it?', a: 'A raw clip, ideally vertical and 10 to 60 seconds long. Newsprint only needs a topic or a script.' },
+  { q: 'What do I get back?', a: 'A 9:16 MP4, 1080×1920, ready for Reels, Shorts and TikTok, plus a timeline you can keep editing by chat.' },
+  { q: 'Is Vyostra Edits good for short-form video editing?', a: 'It is built only for that: vertical, sound-on, hook-first video that people watch on their phones.' },
+  { q: 'Why is it a good editor for Reels, Shorts and TikTok?', a: 'Every skill is a complete reel recipe covering the cut, captions, motion, camera and sound, so one request gets you a post-ready short instead of a rough cut.' },
+  { q: 'Which skill should I pick?', a: 'Podcast or talking head: Marquee, Slice or Vortex. Explainer: Whiteboard or Newsprint. Mood or lifestyle: Velvet, Noir or Polaroid. Or just describe what you want and let the agent choose.' },
+  { q: 'How do I use a skill?', a: 'Type its command in Claude with your clip, for example /vyostra-marquee ~/Desktop/take1.mov.' },
+  { q: 'Which AI app do I need?', a: 'Claude Code, Claude Desktop, or Codex with a paid ChatGPT plan.' },
+  { q: 'Do I need to know how to edit video?', a: 'No. Ask for changes the way you would ask an editor. Each change is one undo step on the timeline.' },
+  { q: 'How long does it take?', a: 'A few minutes for a short.' },
+  { q: 'Does it upload my videos?', a: 'No. Your footage stays on your computer.' },
+  { q: 'How much does it cost?', a: 'Monthly is $29 a month, Yearly is $99 a year, or Lifetime is one payment at the launch price. The Lifetime price rises as spots sell.' },
+  { q: 'Can I get a refund?', a: 'All sales are final, so please check before you buy that you have macOS 12+ or Windows 10/11, and Claude Code, Claude Desktop or Codex. If your licence fails to unlock, or you are charged twice, email us and we will fix it.' },
 ]
 
 export interface InstallStep {
@@ -102,10 +118,10 @@ export interface InstallStep {
 }
 
 export const INSTALL_STEPS: readonly InstallStep[] = [
-  { title: 'Install the Vyostra Edits MCP', body: 'Paste one line into your terminal. It downloads the editor and registers it with your AI apps.' },
-  { title: 'It connects itself', body: 'Claude Code, Claude Desktop and Codex pick it up automatically. No config files to edit.' },
-  { title: 'Sign in once', body: 'Your browser opens. Approve with the email you bought with, and your licence unlocks.' },
-  { title: 'Ask for an edit', body: 'Type /vyostra-edits with a clip path and what you want. The finished short lands in your Movies folder.' },
+  { title: 'Install the Vyostra Edits MCP', body: 'Paste one line in Claude Code or Codex, or run the installer for your system. It downloads the editor and wires it into your AI apps.' },
+  { title: 'It connects itself', body: 'Claude Code, Claude Desktop and Codex pick it up automatically. Nothing to configure. If Claude Code does not pick it up, restart it.' },
+  { title: 'Sign in once, from your AI', body: 'The first time you ask for an edit, Claude or Codex opens your browser so you can sign in. That is it: no app window, no settings.' },
+  { title: 'Ask for an edit', body: 'Give Claude or Codex your raw, unedited clip and a skill, or just say what you want, like you would to an editor. You get an MP4 ready to post.' },
 ]
 
 export const INSTALL_COMMANDS = {
@@ -113,40 +129,16 @@ export const INSTALL_COMMANDS = {
   windows: 'irm https://vyostra.com/edits/install.ps1 | iex',
 } as const
 
+export const REQUIREMENTS: readonly string[] = [
+  'Runs on your computer: no server in between',
+  'No desktop app needed',
+  'Claude Code, Claude Desktop or Codex (ChatGPT)',
+  'A Vyostra Edits licence',
+]
+
 export const FOOTER_LINKS: ReadonlyArray<{ heading: string; links: ReadonlyArray<{ label: string; href: string }> }> = [
-  {
-    heading: 'Explore',
-    links: [
-      { label: 'Docs', href: '/docs' },
-      { label: 'Skills', href: '/#skills' },
-      { label: 'Pricing', href: '/#pricing' },
-      { label: 'FAQ', href: '/#faq' },
-    ],
-  },
-  {
-    heading: 'Use cases',
-    links: [
-      { label: 'AI reels editor', href: '/#skills' },
-      { label: 'Auto captions', href: '/#specialists' },
-      { label: 'Edit like your favourite creator', href: '/#clone' },
-      { label: 'Remove silence and filler words', href: '/#specialists' },
-      { label: 'Podcast clip editor', href: '/#demo' },
-    ],
-  },
-  {
-    heading: 'Works with',
-    links: [
-      { label: 'Claude Code', href: '/docs#apps' },
-      { label: 'Claude Desktop', href: '/docs#apps' },
-      { label: 'Codex', href: '/docs#apps' },
-    ],
-  },
-  {
-    heading: 'Legal',
-    links: [
-      { label: 'Terms of Service', href: '/terms' },
-      { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Refund Policy', href: '/refund' },
-    ],
-  },
+  { heading: 'Explore', links: [{ label: 'Docs: add it to your AI app', href: '/docs' }, { label: 'Skills', href: '/#skills' }, { label: 'Pricing', href: '/#pricing' }, { label: 'FAQ', href: '/#faq' }] },
+  { heading: 'Use cases', links: [{ label: 'AI reels editor', href: '/#skills' }, { label: 'Auto captions for video', href: '/#skills' }, { label: 'Edit like your favourite creator', href: '/#clone' }, { label: 'Remove silence and filler words', href: '/#demo' }, { label: 'Motion graphics from text', href: '/#skills' }] },
+  { heading: 'Works with', links: [{ label: 'Claude Code', href: '/docs#apps' }, { label: 'Claude Desktop', href: '/docs#apps' }, { label: 'Codex', href: '/docs#apps' }] },
+  { heading: 'Legal', links: [{ label: 'Terms of Service', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }, { label: 'Refund Policy', href: '/refund' }] },
 ]

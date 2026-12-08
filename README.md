@@ -9,13 +9,13 @@ frontend/  React + Vite + Tailwind v4 landing page, docs and legal pages.
 
 ## Pricing (server-authoritative)
 
-| Plan | USD | INR | Razorpay object |
-|---|---|---|---|
-| Monthly | $29/mo | ₹2,499/mo | Subscription (plan id from env) |
-| Yearly | $99/yr | ₹8,299/yr | Subscription (plan id from env) |
-| Lifetime | launch ladder → $99 | ladder → ₹8,299 | One-time Order |
+| Plan | Price (USD only) | Razorpay object |
+|---|---|---|
+| Monthly | $29/mo | Subscription (`RAZORPAY_PLAN_MONTHLY`) |
+| Yearly | $99/yr | Subscription (`RAZORPAY_PLAN_YEARLY`) |
+| Lifetime | launch ladder → $99 | One-time Order |
 
-Lifetime launch ladder: first 260 @ $29 → next 50 @ $39 → next 50 @ $49 → next 100 @ $79 → $99.
+Lifetime launch ladder: first 540 @ $29 → next 50 @ $39 → next 50 @ $49 → next 100 @ $79 → $99.
 The live tier is computed from a sold-count in DynamoDB (`backend/src/services/pricing-service.ts`); amounts are
 always priced on the server, never sent by the browser. Edit prices in `backend/src/lib/pricing-config.ts`
 (and the display fallback in `frontend/src/lib/pricing.ts`).
@@ -41,7 +41,7 @@ npm install && npm run dev            # http://localhost:5173
 ```
 
 ### Razorpay dashboard (same account as Vyostra)
-- Create 4 subscription plans: Monthly USD $29, Monthly INR ₹2,499, Yearly USD $99, Yearly INR ₹8,299 → put ids in `RAZORPAY_PLAN_*`.
+- Create 2 USD subscription plans: Monthly $29 and Yearly $99 → put ids in `RAZORPAY_PLAN_MONTHLY` / `RAZORPAY_PLAN_YEARLY`.
 - Add a webhook → `https://<api>/api/webhooks/razorpay`, events `order.paid`, `subscription.charged`, `subscription.cancelled`, `subscription.completed` → secret in `RAZORPAY_WEBHOOK_SECRET`.
 - USD charges need International Payments enabled on the account.
 
@@ -49,7 +49,7 @@ npm install && npm run dev            # http://localhost:5173
 One table (`DYNAMODB_TABLE_PURCHASES`), partition key `pk` (S), sort key `sk` (S).
 
 ## Before launch
-- Replace gradient placeholders (`VideoFrame`) with real before/after videos.
+- Add your own videos to `frontend/public/videos/` (file names in its README). Until then, styled placeholders show.
 - Point `INSTALL_COMMANDS` in `frontend/src/content/site-content.ts` at real installer URLs.
 - Verify the competitor comparison table against each product's current pricing page.
 - Have a lawyer review `frontend/src/content/legal-content.ts`.

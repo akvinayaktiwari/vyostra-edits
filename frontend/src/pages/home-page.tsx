@@ -1,28 +1,27 @@
-import { AgentSection, CompareSection, SpecialistsSection, TokenSection } from '../components/sections/agent-sections'
-import { ClosingCta, FaqSection, InstallSection, RequirementsStrip } from '../components/sections/closing-sections'
+import { BeforeAfterSection } from '../components/sections/before-after-section'
+import { CloneSection } from '../components/sections/clone-section'
+import { ClosingCta, FaqSection, InstallSection } from '../components/sections/closing-sections'
+import { CompareSection, TokensSection } from '../components/sections/compare-sections'
 import { DemoSection } from '../components/sections/demo-section'
-import { BeforeAfterSection, CloneSection, CreateWaysSection } from '../components/sections/feature-sections'
-import { HeroSection, LayerStrip } from '../components/sections/hero-section'
+import { HeroSection } from '../components/sections/hero-section'
 import { PricingSection } from '../components/sections/pricing-section'
 import { SkillsSection } from '../components/sections/skills-section'
+import { LayersCard, WordReveal } from '../components/sections/story-section'
 
 export function HomePage(): JSX.Element {
   return (
     <main>
       <HeroSection />
-      <LayerStrip />
+      <WordReveal />
+      <LayersCard />
       <SkillsSection />
       <DemoSection />
       <BeforeAfterSection />
       <CloneSection />
-      <CreateWaysSection />
-      <AgentSection />
-      <SpecialistsSection />
-      <TokenSection />
+      <TokensSection />
       <CompareSection />
       <PricingSection />
       <InstallSection />
-      <RequirementsStrip />
       <FaqSection />
       <ClosingCta />
     </main>

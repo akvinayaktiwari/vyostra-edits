@@ -17,7 +17,7 @@ export function DocsPage(): JSX.Element {
   }, [])
   return (
     <main className="mx-auto max-w-3xl px-5 py-20">
-      <span className="eyebrow">Docs</span>
+      <span className="text-[12px] font-medium uppercase">Docs</span>
       <h1 className="mt-5 text-5xl font-bold">Add Vyostra Edits to your AI app</h1>
       <section id="tutorial" className="mt-14">
         <h2 className="text-2xl font-semibold">1. Install</h2>

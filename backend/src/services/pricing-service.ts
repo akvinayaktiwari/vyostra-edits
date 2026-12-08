@@ -1,6 +1,6 @@
-import { LIFETIME_FULL_PRICE, LIFETIME_TIERS, MONTHLY_PRICE, YEARLY_PRICE } from '../lib/pricing-config.js'
+import { CURRENCY, LIFETIME_FULL_PRICE, LIFETIME_TIERS, MONTHLY_PRICE, YEARLY_PRICE } from '../lib/pricing-config.js'
 import * as purchaseRepository from '../repositories/purchase-repository.js'
-import type { Currency, LifetimeOffer, LifetimeTier, PlanId, PricingSnapshot } from '../types/index.js'
+import type { LifetimeOffer, LifetimeTier, PlanId, PricingSnapshot } from '../types/index.js'
 
 /** Pure: which launch tier applies after `soldCount` lifetime licences have sold. */
 export function resolveLifetimeOffer(soldCount: number, tiers: readonly LifetimeTier[] = LIFETIME_TIERS): LifetimeOffer {
@@ -31,8 +31,10 @@ export async function getPricingSnapshot(): Promise<PricingSnapshot> {
   return { monthly: MONTHLY_PRICE, yearly: YEARLY_PRICE, lifetime: resolveLifetimeOffer(soldCount) }
 }
 
-/** Server-side price in minor units (cents / paise). The client never sends an amount. */
-export function amountMinorFor(plan: PlanId, currency: Currency, snapshot: PricingSnapshot): number {
+/** Server-side price in cents. The client never sends an amount. */
+export function amountMinorFor(plan: PlanId, snapshot: PricingSnapshot): number {
   const price = plan === 'lifetime' ? snapshot.lifetime.price : snapshot[plan]
-  return Math.round(price[currency] * 100)
+  return Math.round(price * 100)
 }
+
+export { CURRENCY }

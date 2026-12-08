@@ -1,70 +1,89 @@
-import { Bot, User } from 'lucide-react'
-import { SectionHeading, VideoFrame } from '../ui/primitives'
+import { ChevronRight, Clock, Film, FolderOpen, History, Image, Layers, Music, Plus, Settings2, Sun, Type, Wand2 } from 'lucide-react'
+import { useCycle, useInView } from '../../hooks/use-in-view'
+import { CenteredHeading, Clip, Logo } from '../ui/primitives'
 
-interface ChatLine {
-  from: 'you' | 'agent'
-  text: string
-}
-
-const CHAT: readonly ChatLine[] = [
-  { from: 'you', text: 'Turn ~/Desktop/podcast.mp4 into a reel. Cut the pauses, add captions and some b-roll.' },
-  { from: 'agent', text: 'Cut 14 pauses and 6 filler words (1:12 → 0:51). Hook moved to the first second.' },
-  { from: 'agent', text: 'Added word-by-word captions in Marquee style and 3 b-roll inserts on the key points.' },
-  { from: 'agent', text: 'Music added and ducked under your voice. Checked 12 frames, no captions over faces. Rendered: reel.mp4 (0:51)' },
+const STEPS: readonly string[] = [
+  'Transcribed podcast-clip.mp4',
+  'Cut 31 places: pauses and one retake',
+  'Placed your b-roll on 9 moments',
+  'Captioned every word',
+  'Added 5 labels and a name tag',
+  'Put calm music under the voice',
+  'Checked the finished frames',
 ]
 
-const TRACKS: ReadonlyArray<{ name: string; color: string; blocks: readonly number[] }> = [
-  { name: 'Video', color: 'bg-violet-500', blocks: [18, 10, 22, 14, 20] },
-  { name: 'B-roll', color: 'bg-cyan-500', blocks: [0, 12, 0, 10, 0] },
-  { name: 'Captions', color: 'bg-orange-400', blocks: [8, 8, 8, 8, 8, 8, 8, 8, 8] },
-  { name: 'Music', color: 'bg-pink-500', blocks: [84] },
-]
+const RAIL = [FolderOpen, Film, Music, Image, Type, Layers, Wand2, Clock, Settings2] as const
 
-function Timeline(): JSX.Element {
+function TopBar(): JSX.Element {
   return (
-    <div className="space-y-2 border-t border-white/10 p-4">
-      {TRACKS.map((track) => (
-        <div key={track.name} className="flex items-center gap-3">
-          <span className="w-16 shrink-0 text-[11px] text-white/40">{track.name}</span>
-          <div className="flex h-6 flex-1 gap-1">
-            {track.blocks.map((w, i) => (
-              <span key={i} className={`h-full rounded ${w ? track.color : 'bg-transparent'} opacity-80`} style={{ width: `${w || 6}%` }} />
-            ))}
-          </div>
-        </div>
-      ))}
+    <div className="flex h-9 items-center gap-3 border-b border-white/5 px-3 text-[11px] text-white/60">
+      <span className="scale-75"><Logo light /></span>
+      <span className="rounded-md bg-white/5 px-2.5 py-1 text-white/80">Turn this podcast clip into a reel ×</span>
+      <Plus className="h-3 w-3" />
+      <span className="ml-auto">9:16</span>
+      <span className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-ink">Export ⌘E</span>
+      <Sun className="h-3.5 w-3.5" />
     </div>
   )
 }
 
-function ChatLog(): JSX.Element {
+function Library(): JSX.Element {
   return (
-    <div className="flex flex-col gap-3 p-4">
-      {CHAT.map((line, i) => (
-        <div key={i} className="flex gap-2 text-sm">
-          {line.from === 'you' ? <User className="mt-0.5 h-4 w-4 shrink-0 text-white/50" /> : <Bot className="mt-0.5 h-4 w-4 shrink-0 text-brand-bright" />}
-          <p className={line.from === 'you' ? 'text-white' : 'text-white/70'}>{line.text}</p>
-        </div>
-      ))}
-      <div className="mt-2 flex flex-wrap gap-2">
-        {['Make the hook punchier', 'Try Neon style', 'Export a 30s cut'].map((s) => (
-          <span key={s} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/70">{s}</span>
-        ))}
+    <div className="hidden w-[290px] shrink-0 border-r border-white/5 md:flex">
+      <div className="flex w-10 flex-col items-center gap-4 border-r border-white/5 py-3 text-white/50">{RAIL.map((Icon, i) => <Icon key={i} className={`h-4 w-4 ${i === 0 ? 'text-white' : ''}`} />)}</div>
+      <div className="flex-1 p-3">
+        <p className="text-[13px] font-medium text-white">Library</p>
+        <div className="mt-3 flex gap-2"><span className="h-7 flex-1 rounded-md bg-white/5 px-2 text-[11px] leading-7 text-white/30">Search project media…</span><span className="rounded-md bg-white/10 px-2 text-[11px] leading-7 text-white">+ Add</span></div>
+        <div className="mt-3 w-[130px] overflow-hidden rounded-md"><div className="h-[76px] bg-gradient-to-br from-amber-300 via-rose-400 to-violet-600" /></div>
+        <p className="mt-1 text-[11px] text-white/50">podcast-clip.mp4</p>
       </div>
     </div>
   )
 }
 
-export function DemoSection(): JSX.Element {
+function ChatPanel({ done }: { done: number }): JSX.Element {
   return (
-    <section id="demo" className="bg-night">
-      <div className="section">
-        <SectionHeading dark eyebrow="See it work" title={<>Type the edit. Watch it<br />land on the timeline.</>} lede="Every request becomes real edits on a real timeline, and you can see every one of them." />
-        <div className="mt-14 overflow-hidden rounded-3xl border border-white/10 bg-[#16131d] shadow-2xl">
-          <div className="grid md:grid-cols-[1fr_220px_1fr]">
-            <ChatLog />
-            <div className="flex items-center justify-center p-4"><div className="w-full max-w-[200px]"><VideoFrame gradient="from-violet-600 via-fuchsia-500 to-orange-400" label="reel.mp4 · 0:51" caption="This changed everything" /></div></div>
-            <div className="hidden p-4 text-xs text-white/50 md:block"><p className="font-mono">1080×1920 · 30fps · 0:51</p><p className="mt-2 font-mono">skill: marquee</p><p className="mt-2 font-mono">undo steps: 4</p></div>
+    <div className="hidden w-[296px] shrink-0 border-l border-white/5 p-3 text-[11.5px] lg:block">
+      <div className="flex items-center justify-between text-white/70"><span className="rounded-md bg-white/5 px-2 py-1">Turn this podcast clip into a reel…</span><History className="h-3.5 w-3.5" /></div>
+      <p className="ml-6 mt-3 rounded-xl bg-white/[0.07] p-3 leading-relaxed text-white/90">Turn this podcast clip into a reel. Cut the dead air, word-by-word captions, put my b-roll on every product she names, and labels for the key ideas.</p>
+      <p className="mt-3 flex items-center gap-1.5 text-white/50"><span className="h-3 w-3 rounded-full border border-white/40 border-t-transparent animate-spin-slow" />{done >= STEPS.length ? 'Done in 3m 30s' : `Working ${done * 30}s`}<ChevronRight className="h-3 w-3" /></p>
+      <ul className="ml-1.5 mt-2 space-y-1.5 border-l border-white/10 pl-3">
+        {STEPS.map((s, i) => <li key={s} className={`transition duration-500 ${i < done ? 'text-white/60' : 'text-white/15'}`}>{s}</li>)}
+      </ul>
+    </div>
+  )
+}
+
+function Timeline(): JSX.Element {
+  const tracks: ReadonlyArray<{ color: string; blocks: readonly number[] }> = [
+    { color: 'bg-brand/80', blocks: [14, 9, 18, 11, 16, 12] },
+    { color: 'bg-cyan-500/70', blocks: [0, 10, 0, 8, 0, 9] },
+    { color: 'bg-amber-400/80', blocks: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6] },
+    { color: 'bg-pink-500/60', blocks: [88] },
+  ]
+  return (
+    <div className="relative space-y-1.5 border-t border-white/5 px-4 py-3">
+      {tracks.map((t, ti) => (
+        <div key={ti} className="flex h-5 gap-1">{t.blocks.map((w, i) => <span key={i} className={`h-full rounded-[4px] ${w ? t.color : ''}`} style={{ width: `${w || 5}%` }} />)}</div>
+      ))}
+      <span className="animate-playhead absolute top-1 h-[calc(100%-8px)] w-px bg-white" />
+    </div>
+  )
+}
+
+export function DemoSection(): JSX.Element {
+  const [ref, inView] = useInView<HTMLDivElement>(0.3)
+  const done = useCycle(STEPS.length + 3, 1100, inView)
+  return (
+    <section id="demo" className="bg-night py-20">
+      <div className="wrap">
+        <CenteredHeading dark color="orange" eyebrow="See it work" title={<>Type the edit. Watch<br />it land on the timeline.</>} lede="A podcast clip becomes a reel: pauses cut, your b-roll placed, every word captioned and music under the voice." />
+        <div ref={ref} className="mt-10 overflow-hidden rounded-[14px] bg-[#121214] ring-1 ring-white/10 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]">
+          <TopBar />
+          <div className="flex h-[470px]">
+            <Library />
+            <div className="flex flex-1 items-center justify-center bg-[#0d0d0f] p-2"><div className="h-full max-h-[450px] aspect-[9/16] overflow-hidden"><Clip src="demo" gradient="from-amber-400 via-rose-500 to-violet-700" caption="I think right now" /></div></div>
+            <ChatPanel done={Math.min(done, STEPS.length)} />
           </div>
           <Timeline />
         </div>

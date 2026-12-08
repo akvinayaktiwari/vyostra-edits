@@ -1,61 +1,69 @@
-import { useState } from 'react'
-import { ChevronDown, Menu } from 'lucide-react'
-import { Logo } from './ui/primitives'
+import { useEffect, useState } from 'react'
 import { useCheckout } from '../hooks/use-checkout'
-import { formatPrice } from '../lib/pricing'
+import { usd } from '../lib/pricing'
+import { Logo } from './ui/primitives'
 
 const MENU_LINKS: ReadonlyArray<{ label: string; href: string }> = [
   { label: 'The 9 skills', href: '/#skills' },
   { label: 'Before and after', href: '/#before-after' },
-  { label: 'Add it to Claude or ChatGPT', href: '/#install' },
+  { label: 'Add it to Claude or ChatGPT', href: '/#mcp' },
   { label: 'Clone a creator', href: '/#clone' },
   { label: 'Pricing', href: '/#pricing' },
   { label: 'FAQ', href: '/#faq' },
+  { label: 'How to use', href: '/docs#tutorial' },
+  { label: 'Docs', href: '/docs' },
 ]
 
 export function AnnouncementBar(): JSX.Element {
-  const { pricing, currency } = useCheckout()
-  const offer = pricing.lifetime
+  const { pricing } = useCheckout()
+  const o = pricing.lifetime
+  const claimed = o.tierCapacity ? ` (${o.soldInTier}/${o.tierCapacity} claimed)` : ''
   return (
-    <a href="/#pricing" className="block bg-night px-4 py-2.5 text-center text-sm text-white/80 hover:text-white">
-      Launch deal: Lifetime for <b className="text-brand-bright">{formatPrice(offer.price[currency], currency)}</b>
-      {offer.slotsLeft !== null ? ` · ${offer.slotsLeft} slots left at this price` : ''}
+    <a href="/#pricing" className="flex h-11 items-center justify-center gap-1 bg-black px-4 text-[14px] text-white">
+      <span>Launch price: Lifetime for <b className="font-medium text-brand-light">{usd(o.price)}</b></span>
+      <s className="text-white/50">{usd(o.fullPrice)}</s>
+      {o.slotsLeft !== null ? <span>, {o.slotsLeft} slots left{claimed}</span> : null}
       <span className="ml-2 underline underline-offset-4">Claim →</span>
     </a>
   )
 }
 
-function MenuDropdown({ onPick }: { onPick: () => void }): JSX.Element {
+function MenuSheet({ onPick }: { onPick: () => void }): JSX.Element {
   return (
-    <div className="absolute left-0 top-12 w-64 rounded-2xl border border-white/10 bg-night p-2 shadow-2xl">
-      {MENU_LINKS.map((link) => (
-        <a key={link.href} href={link.href} onClick={onPick} className="block rounded-xl px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white">
-          {link.label}
-        </a>
+    <div className="absolute left-1/2 top-[54px] w-[280px] -translate-x-1/2 rounded-2xl bg-black p-2 shadow-2xl ring-1 ring-white/10">
+      {MENU_LINKS.map((l) => (
+        <a key={l.href} href={l.href} onClick={onPick} className="block rounded-xl px-3 py-2.5 text-[14px] text-white/80 hover:bg-white/10 hover:text-white">{l.label}</a>
       ))}
     </div>
   )
 }
 
+function MenuIcon(): JSX.Element {
+  return <span className="flex w-3.5 flex-col gap-[3px]"><span className="h-[1.5px] bg-white" /><span className="h-[1.5px] bg-white" /></span>
+}
+
 export function SiteHeader(): JSX.Element {
   const [open, setOpen] = useState(false)
-  const { pricing, currency, openCheckout } = useCheckout()
+  const [scrolled, setScrolled] = useState(false)
+  const { pricing, openCheckout } = useCheckout()
+  useEffect(() => {
+    const onScroll = (): void => setScrolled(window.scrollY > 40)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-paper/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+    <header className={`sticky top-0 z-40 transition ${scrolled ? 'bg-paper/85 backdrop-blur-md' : ''}`}>
+      <div className="flex h-[78px] items-center justify-between px-10">
         <Logo />
-        <div className="relative flex items-center gap-1 rounded-2xl bg-night p-1 shadow-lg">
-          <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-white/80 hover:text-white">
-            <Menu className="h-4 w-4" /> Menu <ChevronDown className="h-3 w-3" />
-          </button>
-          <button onClick={() => openCheckout('lifetime')} className="rounded-xl bg-white px-3 py-2 text-sm font-semibold text-ink">
-            Buy now · {formatPrice(pricing.lifetime.price[currency], currency)}
-          </button>
-          {open ? <MenuDropdown onPick={() => setOpen(false)} /> : null}
+        <div className="relative flex items-center gap-1 rounded-[14px] bg-black p-1.5 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)]">
+          <button onClick={() => setOpen((o) => !o)} className="flex h-[34px] items-center gap-2.5 rounded-[10px] px-3.5 text-[14px] text-white"><MenuIcon /> Menu</button>
+          <button onClick={() => openCheckout('lifetime')} className="h-[34px] rounded-[10px] bg-white px-3.5 text-[13px] font-medium text-ink">Buy now · {usd(pricing.lifetime.price)}</button>
+          {open ? <MenuSheet onPick={() => setOpen(false)} /> : null}
         </div>
-        <nav className="hidden items-center gap-5 text-sm text-muted md:flex">
-          <a href="/docs#tutorial" className="hover:text-ink">How to use</a>
-          <a href="/docs" className="hover:text-ink">Docs</a>
+        <nav className="hidden items-center gap-4 text-[15px] md:flex">
+          <a href="/docs#tutorial" className="hover:text-brand">How to use</a>
+          <a href="/docs" className="hover:text-brand">Docs</a>
+          <a href="/docs#licence" className="hover:text-brand">Log in</a>
         </nav>
       </div>
     </header>

@@ -1,16 +1,10 @@
-// Mirrors backend/src/types/index.ts. Keep in sync.
+// Mirrors backend/src/types/index.ts. Keep in sync. All prices are whole US dollars.
 export type PlanId = 'monthly' | 'yearly' | 'lifetime'
-export type Currency = 'USD' | 'INR'
-
-export interface Price {
-  USD: number
-  INR: number
-}
 
 export interface LifetimeOffer {
-  price: Price
-  fullPrice: Price
-  nextPrice: Price | null
+  price: number
+  fullPrice: number
+  nextPrice: number | null
   soldCount: number
   soldInTier: number
   tierCapacity: number | null
@@ -18,13 +12,13 @@ export interface LifetimeOffer {
 }
 
 export interface PricingSnapshot {
-  monthly: Price
-  yearly: Price
+  monthly: number
+  yearly: number
   lifetime: LifetimeOffer
 }
 
 export type CheckoutSession =
-  | { kind: 'order'; plan: PlanId; keyId: string; orderId: string; amountMinor: number; currency: Currency }
+  | { kind: 'order'; plan: PlanId; keyId: string; orderId: string; amountMinor: number; currency: 'USD' }
   | { kind: 'subscription'; plan: PlanId; keyId: string; subscriptionId: string }
 
 export interface VerifyResult {

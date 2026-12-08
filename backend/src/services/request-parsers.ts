@@ -1,8 +1,7 @@
 import { AppError } from '../lib/errors.js'
-import type { CheckoutRequest, Currency, PlanId, PurchaseKind, VerifyRequest } from '../types/index.js'
+import type { CheckoutRequest, PlanId, PurchaseKind, VerifyRequest } from '../types/index.js'
 
 const PLANS: readonly PlanId[] = ['monthly', 'yearly', 'lifetime']
-const CURRENCIES: readonly Currency[] = ['USD', 'INR']
 const KINDS: readonly PurchaseKind[] = ['order', 'subscription']
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -31,7 +30,6 @@ export function parseCheckoutRequest(body: unknown): CheckoutRequest {
   if (!EMAIL_PATTERN.test(email)) throw new AppError('BAD_REQUEST', 'Enter a valid email address.')
   return {
     plan: oneOf(readString(record, 'plan'), PLANS, 'plan'),
-    currency: oneOf(readString(record, 'currency'), CURRENCIES, 'currency'),
     email,
   }
 }

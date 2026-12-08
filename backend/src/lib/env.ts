@@ -1,5 +1,3 @@
-import type { Currency } from '../types/index.js'
-
 /** Reads a required env var lazily, so a route that doesn't need it never fails on it. */
 export function requireEnv(name: string): string {
   const value = process.env[name]
@@ -9,6 +7,6 @@ export function requireEnv(name: string): string {
   return value
 }
 
-export function subscriptionPlanEnvName(plan: 'monthly' | 'yearly', currency: Currency): string {
-  return `RAZORPAY_PLAN_${plan.toUpperCase()}_${currency}`
+export function subscriptionPlanEnvName(plan: 'monthly' | 'yearly'): string {
+  return `RAZORPAY_PLAN_${plan.toUpperCase()}`
 }

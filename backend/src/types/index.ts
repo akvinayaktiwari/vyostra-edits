@@ -1,13 +1,10 @@
 export type PlanId = 'monthly' | 'yearly' | 'lifetime'
-export type Currency = 'USD' | 'INR'
+export type Currency = 'USD'
 export type PurchaseKind = 'order' | 'subscription'
 export type PurchaseStatus = 'created' | 'paid' | 'cancelled'
 
-/** Prices are in major units (dollars / rupees). Convert at the Razorpay boundary. */
-export interface Price {
-  USD: number
-  INR: number
-}
+/** A price in whole US dollars. Converted to cents at the Razorpay boundary. */
+export type Price = number
 
 export interface LifetimeTier {
   /** How many lifetime licences sell at this price. null = unlimited (full price). */
@@ -34,7 +31,6 @@ export interface PricingSnapshot {
 
 export interface CheckoutRequest {
   plan: PlanId
-  currency: Currency
   email: string
 }
 

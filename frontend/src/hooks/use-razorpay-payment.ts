@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { loadRazorpay } from '../lib/razorpay-checkout'
 import type { RazorpayFailure, RazorpaySuccess } from '../lib/razorpay-checkout'
 import { startCheckout, verifyCheckout } from '../services/api'
-import type { CheckoutSession, Currency, PlanId, VerifyResult } from '../types/pricing'
+import type { CheckoutSession, PlanId, VerifyResult } from '../types/pricing'
 
 export type PaymentStage = 'idle' | 'starting' | 'paying' | 'verifying' | 'success' | 'failed'
 
@@ -10,7 +10,7 @@ export interface UseRazorpayPayment {
   stage: PaymentStage
   error: string | null
   result: VerifyResult | null
-  pay: (plan: PlanId, currency: Currency, email: string) => Promise<void>
+  pay: (plan: PlanId, email: string) => Promise<void>
   reset: () => void
 }
 
@@ -71,11 +71,11 @@ export function useRazorpayPayment(): UseRazorpayPayment {
     rzp.open()
   }
 
-  async function pay(plan: PlanId, currency: Currency, email: string): Promise<void> {
+  async function pay(plan: PlanId, email: string): Promise<void> {
     setError(null)
     setStage('starting')
     try {
-      const [res] = await Promise.all([startCheckout(plan, currency, email), loadRazorpay()])
+      const [res] = await Promise.all([startCheckout(plan, email), loadRazorpay()])
       if (!res.success) return fail(res.error)
       openModal(res.data, email)
     } catch (err) {
