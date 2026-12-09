@@ -10,3 +10,9 @@ export function requireEnv(name: string): string {
 export function subscriptionPlanEnvName(plan: 'monthly' | 'yearly'): string {
   return `RAZORPAY_PLAN_${plan.toUpperCase()}`
 }
+
+/** Reads an optional env var: empty or unset means "not configured". */
+export function optionalEnv(name: string): string | null {
+  const value = process.env[name]
+  return value && value.trim() !== '' ? value.trim() : null
+}

@@ -1,5 +1,5 @@
 export type PlanId = 'monthly' | 'yearly' | 'lifetime'
-export type Currency = 'USD'
+export type Currency = 'USD' | 'INR'
 export type PurchaseKind = 'order' | 'subscription'
 export type PurchaseStatus = 'created' | 'paid' | 'cancelled'
 
@@ -10,10 +10,14 @@ export interface LifetimeTier {
   /** How many lifetime licences sell at this price. null = unlimited (full price). */
   capacity: number | null
   price: Price
+  /** The same tier charged in whole rupees to buyers in India (UPI and RuPay need INR). */
+  priceInr: number
 }
 
 export interface LifetimeOffer {
   price: Price
+  /** Whole rupees charged instead of `price` when the buyer is in India. Display stays in USD. */
+  priceInr: number
   fullPrice: Price
   nextPrice: Price | null
   soldCount: number
@@ -23,10 +27,30 @@ export interface LifetimeOffer {
   slotsLeft: number | null
 }
 
+/** The launch offer window. `endsAt` drives the "Offer ends in" countdown. */
+export interface LaunchWindow {
+  active: boolean
+  endsAt: string | null
+}
+
+/** Where the visitor is, from CloudFront's viewer-country header, and what lifetime is charged in. */
+export interface BuyerRegion {
+  country: string | null
+  lifetimeCurrency: Currency
+}
+
 export interface PricingSnapshot {
   monthly: Price
   yearly: Price
   lifetime: LifetimeOffer
+  launch: LaunchWindow
+  region: BuyerRegion
+}
+
+/** A server-decided charge, in the currency's minor unit (cents or paise). */
+export interface Charge {
+  amountMinor: number
+  currency: Currency
 }
 
 export interface CheckoutRequest {
@@ -41,6 +65,8 @@ export interface OrderSession {
   orderId: string
   amountMinor: number
   currency: Currency
+  /** The USD price shown on the site, for the checkout description when charged in INR. */
+  usd: Price
 }
 
 export interface SubscriptionSession {

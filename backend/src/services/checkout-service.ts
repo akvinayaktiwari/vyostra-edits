@@ -1,19 +1,19 @@
 import { generateLicenseKey, isValidHmac } from '../lib/crypto-utils.js'
-import { requireEnv, subscriptionPlanEnvName } from '../lib/env.js'
+import { optionalEnv, requireEnv, subscriptionPlanEnvName } from '../lib/env.js'
 import { AppError } from '../lib/errors.js'
 import * as purchaseRepository from '../repositories/purchase-repository.js'
 import * as razorpayRepository from '../repositories/razorpay-repository.js'
-import { CURRENCY, amountMinorFor, getPricingSnapshot } from './pricing-service.js'
+import { CURRENCY, amountMinorFor, getPricingSnapshot, lifetimeChargeFor } from './pricing-service.js'
 import { parseCheckoutRequest, parseVerifyRequest } from './request-parsers.js'
-import type { CheckoutRequest, CheckoutSession, PurchaseRecord, VerifyRequest, VerifyResult } from '../types/index.js'
+import type { Charge, CheckoutRequest, CheckoutSession, PurchaseRecord, VerifyRequest, VerifyResult } from '../types/index.js'
 
-function newPurchase(req: CheckoutRequest, providerId: string, kind: PurchaseRecord['kind'], amountMinor: number): PurchaseRecord {
+function newPurchase(req: CheckoutRequest, providerId: string, kind: PurchaseRecord['kind'], charge: Charge): PurchaseRecord {
   return {
     providerId,
     kind,
     plan: req.plan,
-    currency: CURRENCY,
-    amountMinor,
+    currency: charge.currency,
+    amountMinor: charge.amountMinor,
     email: req.email,
     status: 'created',
     licenseKey: generateLicenseKey(),
@@ -21,13 +21,14 @@ function newPurchase(req: CheckoutRequest, providerId: string, kind: PurchaseRec
   }
 }
 
-async function createLifetimeOrder(req: CheckoutRequest, keyId: string): Promise<CheckoutSession> {
-  const snapshot = await getPricingSnapshot()
-  const amountMinor = amountMinorFor('lifetime', snapshot)
+async function createLifetimeOrder(req: CheckoutRequest, keyId: string, countryHeader: string | null): Promise<CheckoutSession> {
+  const snapshot = await getPricingSnapshot(countryHeader)
+  const charge = lifetimeChargeFor(snapshot)
   const receipt = `vyo_${Date.now().toString(36)}`
-  const order = await razorpayRepository.createOrder(amountMinor, CURRENCY, receipt, { plan: 'lifetime', email: req.email })
-  await purchaseRepository.savePurchase(newPurchase(req, order.id, 'order', amountMinor))
-  return { kind: 'order', plan: 'lifetime', keyId, orderId: order.id, amountMinor, currency: CURRENCY }
+  const notes = { plan: 'lifetime', email: req.email, usd: String(snapshot.lifetime.price) }
+  const order = await razorpayRepository.createOrder(charge.amountMinor, charge.currency, receipt, notes)
+  await purchaseRepository.savePurchase(newPurchase(req, order.id, 'order', charge))
+  return { kind: 'order', plan: 'lifetime', keyId, orderId: order.id, amountMinor: charge.amountMinor, currency: charge.currency, usd: snapshot.lifetime.price }
 }
 
 async function createPlanSubscription(req: CheckoutRequest, keyId: string): Promise<CheckoutSession> {
@@ -36,14 +37,17 @@ async function createPlanSubscription(req: CheckoutRequest, keyId: string): Prom
   if (!planId) throw new AppError('CONFIG_ERROR', `Checkout for the ${req.plan} plan is not set up yet.`)
   const snapshot = await getPricingSnapshot()
   const sub = await razorpayRepository.createSubscription(planId, { plan: req.plan, email: req.email })
-  await purchaseRepository.savePurchase(newPurchase(req, sub.id, 'subscription', amountMinorFor(req.plan, snapshot)))
+  const charge: Charge = { amountMinor: amountMinorFor(req.plan, snapshot), currency: CURRENCY }
+  await purchaseRepository.savePurchase(newPurchase(req, sub.id, 'subscription', charge))
   return { kind: 'subscription', plan: req.plan, keyId, subscriptionId: sub.id }
 }
 
-export async function createCheckout(body: unknown): Promise<CheckoutSession> {
+/** `countryHeader` is CloudFront's viewer country; it only decides the lifetime currency, never the price tier. */
+export async function createCheckout(body: unknown, countryHeader: string | null): Promise<CheckoutSession> {
   const req = parseCheckoutRequest(body)
-  const keyId = requireEnv('RAZORPAY_KEY_ID')
-  return req.plan === 'lifetime' ? createLifetimeOrder(req, keyId) : createPlanSubscription(req, keyId)
+  const keyId = optionalEnv('RAZORPAY_KEY_ID')
+  if (!keyId) throw new AppError('CONFIG_ERROR', 'Checkout is not open yet. Nothing was charged.')
+  return req.plan === 'lifetime' ? createLifetimeOrder(req, keyId, countryHeader) : createPlanSubscription(req, keyId)
 }
 
 /** Razorpay signs order payments as "order_id|payment_id" and subscriptions as "payment_id|subscription_id". */
