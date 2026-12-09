@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { CheckoutModal } from './components/checkout-modal'
+import { OfferDialog } from './components/offer-dialog'
 import { SiteFooter } from './components/site-footer'
 import { AnnouncementBar, SiteHeader } from './components/site-header'
 import { PRIVACY, REFUND, TERMS } from './content/legal-content'
@@ -26,6 +27,7 @@ function App(): JSX.Element {
       </Routes>
       <SiteFooter />
       <CheckoutModal />
+      <OfferDialog />
     </CheckoutProvider>
   )
 }
