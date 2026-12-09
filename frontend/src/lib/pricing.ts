@@ -4,7 +4,9 @@ import type { LifetimeOffer, PricingSnapshot } from '../types/pricing'
 export const FALLBACK_PRICING: PricingSnapshot = {
   monthly: 29,
   yearly: 99,
-  lifetime: { price: 29, fullPrice: 99, nextPrice: 39, soldCount: 0, soldInTier: 0, tierCapacity: 540, slotsLeft: 540 },
+  lifetime: { price: 29, priceInr: 2499, fullPrice: 99, nextPrice: 39, soldCount: 0, soldInTier: 0, tierCapacity: 540, slotsLeft: 540 },
+  launch: { active: false, endsAt: null },
+  region: { country: null, lifetimeCurrency: 'USD' },
 }
 
 export interface LadderStep {
@@ -23,6 +25,19 @@ export const LAUNCH_LADDER: readonly LadderStep[] = [
 
 export function usd(amount: number, decimals = 0): string {
   return `$${amount.toFixed(decimals)}`
+}
+
+export function inr(amount: number): string {
+  return `₹${amount.toLocaleString('en-IN')}`
+}
+
+/** "5h 03m 12s" until `endsAtMs`, or null once it has passed. */
+export function countdownLabel(endsAtMs: number, nowMs: number): string | null {
+  const left = endsAtMs - nowMs
+  if (left <= 0) return null
+  const pad = (n: number): string => String(n).padStart(2, '0')
+  const hours = Math.floor(left / 3_600_000)
+  return `${hours}h ${pad(Math.floor((left % 3_600_000) / 60_000))}m ${pad(Math.floor((left % 60_000) / 1000))}s`
 }
 
 export function savingsPercent(monthly: number, yearly: number): number {

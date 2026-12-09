@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCheckout } from '../hooks/use-checkout'
+import { useCountdown } from '../hooks/use-countdown'
 import { usd } from '../lib/pricing'
 import { Logo } from './ui/primitives'
 
@@ -18,11 +19,13 @@ export function AnnouncementBar(): JSX.Element {
   const { pricing } = useCheckout()
   const o = pricing.lifetime
   const claimed = o.tierCapacity ? ` (${o.soldInTier}/${o.tierCapacity} claimed)` : ''
+  const countdown = useCountdown(pricing.launch)
   return (
     <a href="/#pricing" className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap bg-black px-3 py-2 text-[13px] text-white sm:px-4 sm:text-[14px]">
       <span><span className="hidden sm:inline">Launch price: </span>Lifetime for <b className="font-medium text-brand-light">{usd(o.price)}</b></span>
       <s className="text-white/50">{usd(o.fullPrice)}</s>
-      {o.slotsLeft !== null ? <span>· {o.slotsLeft} left<span className="hidden sm:inline">{claimed}</span></span> : null}
+      {o.slotsLeft !== null ? <span className={countdown ? 'hidden sm:inline' : ''}>· {o.slotsLeft} left<span className="hidden sm:inline">{claimed}</span></span> : null}
+      {countdown ? <span className="tabular-nums">· <span className="hidden sm:inline">Ends in </span>{countdown}</span> : null}
       <span className="ml-1.5 underline underline-offset-4 sm:ml-2">Claim →</span>
     </a>
   )
