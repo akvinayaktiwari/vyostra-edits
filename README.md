@@ -35,6 +35,7 @@ Give it a raw short clip and get back a finished Reel, Short or TikTok with moti
 - **Clone a creator:** paste a creator and their style is applied to your own footage.
 - **Docs, FAQ and legal pages:** setup for Claude Code, Claude Desktop and Codex (ChatGPT).
 - **Checkout:** Razorpay orders and subscriptions, with HMAC-verified payments and webhooks.
+- **Sign in with Google (optional):** an Account page lists the licences bought with your Google email.
 - **Works on phones:** checked at 360, 375, 390 and 414 px wide.
 
 <p align="center"><img src="docs/screenshots/mobile-hero.png" alt="Mobile layout" width="280"></p>
@@ -88,6 +89,19 @@ launch-offer popup. The popup opens 3 seconds after load or when the pointer lea
 window, at most once per browser session, and never after a purchase on that device.
 With no deadline set, neither appears.
 
+## Sign in with Google
+
+Signing in is optional: guests can still buy with just an email.
+1. `GET /api/auth/google/start?next=/path` sets a signed, 10-minute state cookie and redirects to Google.
+2. `GET /api/auth/google/callback` checks the state, exchanges the code directly with Google, checks the
+   ID token (issuer, audience, expiry, verified email) and sets an HttpOnly, Secure, SameSite=Lax session cookie
+   for 30 days. It then returns to `next`, which may only be a path on the same site.
+3. `GET /api/me` → `{ signInAvailable, user, lifetime, purchases }`. `POST /api/auth/logout` clears the cookie.
+
+Sessions are signed cookies (HMAC with `SESSION_SECRET`), so there's no session table. When a purchase is paid,
+an `OWNER#<email>` row is written, and the Account page reads it with one Query.
+Signed-in buyers always get their licence on their Google email.
+
 ## Payment flow
 
 1. `POST /api/checkout { plan, currency, email }` creates a Razorpay order (lifetime) or subscription (monthly or yearly), plus a `created` purchase with a licence key.
@@ -120,6 +134,8 @@ Browser → CloudFront ─┬─ /*      → S3 (private, Origin Access Control)
 - [x] Backend on Lambda, with `/api/*` routed through CloudFront
 - [ ] Add the Razorpay keys and plan ids to the Lambda (checkout answers "not open yet" until then)
 - [ ] Set `LAUNCH_ENDS_AT` to turn on the countdown and the launch-offer popup
+- [x] Google sign-in, session cookie, `/api/me` and Account page
+- [ ] Create the Google OAuth client and add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to the Lambda
 - [ ] Custom domain with an ACM certificate
 - [ ] Point `INSTALL_COMMANDS` in `frontend/src/content/site-content.ts` at the real installer URLs
 - [ ] Email the licence key after payment (e.g. SES); for now it's shown on screen and stored
