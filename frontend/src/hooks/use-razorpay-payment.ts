@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { rememberPurchase } from '../lib/purchase-memory'
 import { loadRazorpay } from '../lib/razorpay-checkout'
 import type { RazorpayFailure, RazorpaySuccess } from '../lib/razorpay-checkout'
 import { startCheckout, verifyCheckout } from '../services/api'
@@ -24,6 +25,7 @@ export function useRazorpayPayment(): UseRazorpayPayment {
   const [stage, setStage] = useState<PaymentStage>('idle')
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<VerifyResult | null>(null)
+  const paying = useRef(false)
 
   function fail(message: string): void {
     setError(message)
@@ -31,6 +33,7 @@ export function useRazorpayPayment(): UseRazorpayPayment {
   }
 
   async function onPaid(session: CheckoutSession, response: RazorpaySuccess): Promise<void> {
+    paying.current = false
     setStage('verifying')
     try {
       const res = await verifyCheckout({
@@ -41,6 +44,7 @@ export function useRazorpayPayment(): UseRazorpayPayment {
       })
       if (!res.success) return fail(`${res.error} Your payment is safe: email us and we will sort it out.`)
       setResult(res.data)
+      rememberPurchase()
       setStage('success')
     } catch (err) {
       console.error('[checkout] verify failed', err)
@@ -48,25 +52,34 @@ export function useRazorpayPayment(): UseRazorpayPayment {
     }
   }
 
+  /** Closing Razorpay without paying keeps the form open with a clear, no-charge message and a retry. */
+  function onDismiss(): void {
+    if (!paying.current) return
+    paying.current = false
+    fail('Checkout was closed before paying, so nothing was charged. Want to try again?')
+  }
+
   function openModal(session: CheckoutSession, email: string): void {
     if (!window.Razorpay) return fail('Checkout is unavailable right now. Try again in a moment.')
     const rzp = new window.Razorpay({
       key: session.keyId,
       name: 'Vyostra Edits',
-      description: `${PLAN_LABEL[session.plan]} plan`,
+      description: session.kind === 'order' ? `${PLAN_LABEL[session.plan]} ($${session.usd})` : `${PLAN_LABEL[session.plan]} plan`,
       ...(session.kind === 'order'
         ? { order_id: session.orderId, amount: session.amountMinor, currency: session.currency }
         : { subscription_id: session.subscriptionId }),
       prefill: { email },
       theme: { color: '#7c3aed' },
       handler: (response) => void onPaid(session, response),
-      modal: { ondismiss: () => setStage((s) => (s === 'paying' ? 'idle' : s)) },
+      modal: { ondismiss: () => onDismiss() },
     })
     rzp.on('payment.failed', (failure: RazorpayFailure) => {
+      paying.current = false
       console.error('[checkout] payment failed', failure.error)
       const reason = failure.error?.description
       fail(reason ? `Payment failed: ${reason}. Nothing was charged.` : 'The payment did not go through. Nothing was charged.')
     })
+    paying.current = true
     setStage('paying')
     rzp.open()
   }

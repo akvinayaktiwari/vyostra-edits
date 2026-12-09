@@ -5,7 +5,7 @@ import { SUPPORT_EMAIL } from '../content/site-content'
 import { useCheckout } from '../hooks/use-checkout'
 import { useRazorpayPayment } from '../hooks/use-razorpay-payment'
 import type { UseRazorpayPayment } from '../hooks/use-razorpay-payment'
-import { usd } from '../lib/pricing'
+import { inr, usd } from '../lib/pricing'
 import type { PlanId } from '../types/pricing'
 
 const PLAN_NAME: Record<PlanId, string> = { monthly: 'Monthly', yearly: 'Yearly', lifetime: 'Lifetime' }
@@ -50,6 +50,14 @@ function PriceLine({ plan }: { plan: PlanId }): JSX.Element {
   )
 }
 
+function PaymentNote({ plan }: { plan: PlanId }): JSX.Element {
+  const { pricing } = useCheckout()
+  if (plan === 'lifetime' && pricing.region.lifetimeCurrency === 'INR') {
+    return <p className="mt-3 text-xs text-muted">You pay {inr(pricing.lifetime.priceInr)} in rupees · UPI, RuPay, cards, netbanking. Secure checkout by Razorpay.</p>
+  }
+  return <p className="mt-3 text-xs text-muted">Secure checkout by Razorpay · cards, UPI, wallets.</p>
+}
+
 function CheckoutForm({ plan, payment }: { plan: PlanId; payment: UseRazorpayPayment }): JSX.Element {
   const [email, setEmail] = useState('')
   const busy = payment.stage === 'starting' || payment.stage === 'paying' || payment.stage === 'verifying'
@@ -69,7 +77,8 @@ function CheckoutForm({ plan, payment }: { plan: PlanId; payment: UseRazorpayPay
       <button type="submit" disabled={busy} className="btn-dark mt-5 w-full disabled:opacity-60">
         {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {payment.stage === 'verifying' ? 'Confirming payment…' : 'Opening checkout…'}</> : payment.stage === 'failed' ? 'Try again' : 'Continue to payment'}
       </button>
-      <p className="mt-3 text-xs text-muted">Secure checkout by Razorpay. Questions? {SUPPORT_EMAIL}</p>
+      <PaymentNote plan={plan} />
+      <p className="mt-1 text-xs text-muted">Questions? {SUPPORT_EMAIL}</p>
     </form>
   )
 }
