@@ -3,6 +3,7 @@ import { optionalEnv, requireEnv, subscriptionPlanEnvName } from '../lib/env.js'
 import { AppError } from '../lib/errors.js'
 import * as purchaseRepository from '../repositories/purchase-repository.js'
 import * as razorpayRepository from '../repositories/razorpay-repository.js'
+import { readSession } from './auth-service.js'
 import { CURRENCY, amountMinorFor, getPricingSnapshot, lifetimeChargeFor } from './pricing-service.js'
 import { parseCheckoutRequest, parseVerifyRequest } from './request-parsers.js'
 import type { Charge, CheckoutRequest, CheckoutSession, PurchaseRecord, VerifyRequest, VerifyResult } from '../types/index.js'
@@ -42,9 +43,18 @@ async function createPlanSubscription(req: CheckoutRequest, keyId: string): Prom
   return { kind: 'subscription', plan: req.plan, keyId, subscriptionId: sub.id }
 }
 
-/** `countryHeader` is CloudFront's viewer country; it only decides the lifetime currency, never the price tier. */
-export async function createCheckout(body: unknown, countryHeader: string | null): Promise<CheckoutSession> {
-  const req = parseCheckoutRequest(body)
+export interface CheckoutContext {
+  /** CloudFront's viewer country; it only decides the lifetime currency, never the price tier. */
+  countryHeader: string | null
+  /** When signed in, the licence is issued to the Google account's email, whatever the form said. */
+  sessionCookie: string | undefined
+}
+
+export async function createCheckout(body: unknown, context: CheckoutContext): Promise<CheckoutSession> {
+  const parsed = parseCheckoutRequest(body)
+  const user = readSession(context.sessionCookie)
+  const req: CheckoutRequest = user ? { ...parsed, email: user.email } : parsed
+  const countryHeader = context.countryHeader
   const keyId = optionalEnv('RAZORPAY_KEY_ID')
   if (!keyId) throw new AppError('CONFIG_ERROR', 'Checkout is not open yet. Nothing was charged.')
   return req.plan === 'lifetime' ? createLifetimeOrder(req, keyId, countryHeader) : createPlanSubscription(req, keyId)
@@ -59,10 +69,13 @@ function signedPayload(req: VerifyRequest): string {
 export async function fulfilPurchase(providerId: string, paymentId: string): Promise<PurchaseRecord> {
   const purchase = await purchaseRepository.getPurchase(providerId)
   if (!purchase) throw new AppError('NOT_FOUND', 'No checkout found for this payment.')
-  const transitioned = await purchaseRepository.markPaid(providerId, paymentId, new Date().toISOString())
+  const paidAt = new Date().toISOString()
+  const transitioned = await purchaseRepository.markPaid(providerId, paymentId, paidAt)
   if (transitioned && purchase.plan === 'lifetime') {
     await purchaseRepository.incrementLifetimeSold()
   }
+  const owned = { providerId, plan: purchase.plan, licenseKey: purchase.licenseKey, status: 'paid' as const, paidAt: purchase.paidAt ?? paidAt }
+  await purchaseRepository.saveOwnerLink(owned, purchase.email)
   return { ...purchase, status: 'paid', paymentId }
 }
 

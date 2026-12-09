@@ -1,8 +1,8 @@
-import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
+import { GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb'
 import { getDynamoClient } from '../lib/clients.js'
 import { requireEnv } from '../lib/env.js'
-import type { PurchaseRecord } from '../types/index.js'
+import type { OwnedPurchase, PurchaseRecord } from '../types/index.js'
 
 // Single table. Items:
 //   pk = PURCHASE#<razorpay order or subscription id>, sk = META  -> a purchase
@@ -79,4 +79,34 @@ export async function incrementLifetimeSold(): Promise<void> {
       ExpressionAttributeValues: { ':one': 1 },
     })
   )
+}
+
+// Owner index: pk = OWNER#<email>, sk = PURCHASE#<provider id>. Written when a purchase is paid,
+// so the Account page can list a signed-in person's licences with one Query.
+
+function ownerKey(email: string, providerId: string): { pk: string; sk: string } {
+  return { pk: `OWNER#${email}`, sk: `PURCHASE#${providerId}` }
+}
+
+export async function saveOwnerLink(purchase: OwnedPurchase, email: string): Promise<void> {
+  await getDynamoClient().send(
+    new PutCommand({ TableName: tableName(), Item: { ...ownerKey(email, purchase.providerId), ...purchase } })
+  )
+}
+
+export async function listOwnedPurchases(email: string): Promise<OwnedPurchase[]> {
+  const res = await getDynamoClient().send(
+    new QueryCommand({
+      TableName: tableName(),
+      KeyConditionExpression: 'pk = :pk AND begins_with(sk, :prefix)',
+      ExpressionAttributeValues: { ':pk': `OWNER#${email}`, ':prefix': 'PURCHASE#' },
+    })
+  )
+  return (res.Items ?? []).map((item) => ({
+    providerId: String(item.providerId),
+    plan: item.plan as OwnedPurchase['plan'],
+    licenseKey: String(item.licenseKey),
+    status: item.status as OwnedPurchase['status'],
+    paidAt: typeof item.paidAt === 'string' ? item.paidAt : null,
+  }))
 }

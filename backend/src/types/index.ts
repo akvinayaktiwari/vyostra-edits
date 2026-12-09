@@ -125,3 +125,61 @@ export interface RazorpayWebhookEvent {
     subscription?: { entity?: { id?: string } }
   }
 }
+
+/** The signed-in person, from Google. Stored only inside the signed session cookie. */
+export interface SessionUser {
+  sub: string
+  email: string
+  name: string
+  picture: string | null
+}
+
+/** Session cookie payload: the user plus an absolute expiry (ms since epoch). */
+export interface SessionClaims extends SessionUser {
+  exp: number
+}
+
+/** Short-lived OAuth state cookie payload, binding the callback to the browser that started it. */
+export interface OAuthState {
+  nonce: string
+  next: string
+  exp: number
+}
+
+/** The ID-token claims this app reads after a direct, TLS-protected token exchange with Google. */
+export interface GoogleIdClaims {
+  iss: string
+  aud: string
+  sub: string
+  email: string
+  email_verified: boolean
+  name?: string
+  picture?: string
+  exp: number
+}
+
+/** A paid purchase, listed on the Account page. */
+export interface OwnedPurchase {
+  providerId: string
+  plan: PlanId
+  licenseKey: string
+  status: PurchaseStatus
+  paidAt: string | null
+}
+
+export interface MeResponse {
+  signInAvailable: boolean
+  user: SessionUser | null
+  lifetime: boolean
+  purchases: OwnedPurchase[]
+}
+
+export interface SignInStart {
+  url: string
+  stateCookie: string
+}
+
+export interface SignInResult {
+  sessionCookie: string
+  next: string
+}
