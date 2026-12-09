@@ -1,5 +1,6 @@
 export type AppErrorCode =
   | 'BAD_REQUEST'
+  | 'UNAUTHENTICATED'
   | 'INVALID_SIGNATURE'
   | 'NOT_FOUND'
   | 'PROVIDER_ERROR'
@@ -7,6 +8,7 @@ export type AppErrorCode =
 
 const STATUS_BY_CODE: Record<AppErrorCode, 400 | 401 | 404 | 500 | 502> = {
   BAD_REQUEST: 400,
+  UNAUTHENTICATED: 401,
   INVALID_SIGNATURE: 401,
   NOT_FOUND: 404,
   PROVIDER_ERROR: 502,
