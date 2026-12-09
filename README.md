@@ -76,8 +76,17 @@ npm install && npm run dev
 
 Lifetime launch ladder: first 540 at $29, the next 50 at $39, the next 50 at $49, the next 100 at $79, then $99.
 The current tier comes from a sold count in DynamoDB (`backend/src/services/pricing-service.ts`).
+Buyers in India (from CloudFront's viewer-country header) pay for lifetime in rupees, so UPI and RuPay work.
+Prices are still shown in USD, and subscriptions are always charged in USD.
 Prices are always set on the server and never taken from the browser. To change them, edit
 `backend/src/lib/pricing-config.ts` and the display fallback in `frontend/src/lib/pricing.ts`.
+
+## Launch offer
+
+Set `LAUNCH_ENDS_AT` (ISO 8601) on the API to turn on an "Offer ends in" countdown in the top bar and a
+launch-offer popup. The popup opens 3 seconds after load or when the pointer leaves through the top of the
+window, at most once per browser session, and never after a purchase on that device.
+With no deadline set, neither appears.
 
 ## Payment flow
 
@@ -108,7 +117,9 @@ Browser → CloudFront ─┬─ /*      → S3 (private, Origin Access Control)
 
 - [x] Frontend live on S3 + CloudFront
 - [x] Skill, before/after and reel videos
-- [ ] Backend on Lambda, with `/api/*` routed through CloudFront
+- [x] Backend on Lambda, with `/api/*` routed through CloudFront
+- [ ] Add the Razorpay keys and plan ids to the Lambda (checkout answers "not open yet" until then)
+- [ ] Set `LAUNCH_ENDS_AT` to turn on the countdown and the launch-offer popup
 - [ ] Custom domain with an ACM certificate
 - [ ] Point `INSTALL_COMMANDS` in `frontend/src/content/site-content.ts` at the real installer URLs
 - [ ] Email the licence key after payment (e.g. SES); for now it's shown on screen and stored
