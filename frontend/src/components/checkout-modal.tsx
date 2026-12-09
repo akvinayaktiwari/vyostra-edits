@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { CheckCircle2, Copy, Loader2, X } from 'lucide-react'
 import { SUPPORT_EMAIL } from '../content/site-content'
 import { useCheckout } from '../hooks/use-checkout'
+import { useSession } from '../hooks/use-session'
 import { useRazorpayPayment } from '../hooks/use-razorpay-payment'
 import type { UseRazorpayPayment } from '../hooks/use-razorpay-payment'
 import { inr, usd } from '../lib/pricing'
@@ -31,6 +32,7 @@ function SuccessView({ payment }: { payment: UseRazorpayPayment }): JSX.Element 
       </button>
       <p className="mt-1 h-4 text-xs text-emerald-600">{copied ? 'Copied' : ''}</p>
       <a href="/docs" className="btn-dark mt-4 w-full">Install Vyostra Edits</a>
+      <a href="/account" className="mt-3 block text-sm text-muted underline underline-offset-4">See it on your Account page</a>
     </div>
   )
 }
@@ -59,7 +61,9 @@ function PaymentNote({ plan }: { plan: PlanId }): JSX.Element {
 }
 
 function CheckoutForm({ plan, payment }: { plan: PlanId; payment: UseRazorpayPayment }): JSX.Element {
-  const [email, setEmail] = useState('')
+  const signedInEmail = useSession().me.user?.email ?? null
+  const [typedEmail, setEmail] = useState('')
+  const email = signedInEmail ?? typedEmail
   const busy = payment.stage === 'starting' || payment.stage === 'paying' || payment.stage === 'verifying'
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
@@ -71,8 +75,9 @@ function CheckoutForm({ plan, payment }: { plan: PlanId; payment: UseRazorpayPay
       <h2 className="mt-3 text-2xl font-semibold">Vyostra Edits {PLAN_NAME[plan]}</h2>
       <PriceLine plan={plan} />
       <label className="mt-6 block text-left text-sm font-medium">Email for your licence
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5 w-full rounded-xl border border-line px-4 py-3 outline-none focus:border-brand" />
+        <input type="email" required value={email} readOnly={signedInEmail !== null} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5 w-full rounded-xl border border-line px-4 py-3 outline-none focus:border-brand read-only:bg-paper read-only:text-muted" />
       </label>
+      {signedInEmail ? <p className="mt-1.5 text-left text-xs text-muted">Linked to your Google account. Your licence will show on your Account page.</p> : null}
       {payment.error ? <p className="mt-3 rounded-xl bg-rose-50 px-4 py-3 text-left text-sm text-rose-700">{payment.error}</p> : null}
       <button type="submit" disabled={busy} className="btn-dark mt-5 w-full disabled:opacity-60">
         {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {payment.stage === 'verifying' ? 'Confirming payment…' : 'Opening checkout…'}</> : payment.stage === 'failed' ? 'Try again' : 'Continue to payment'}

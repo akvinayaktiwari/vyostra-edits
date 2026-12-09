@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { useCheckout } from '../hooks/use-checkout'
 import { useCountdown } from '../hooks/use-countdown'
+import { useSession } from '../hooks/use-session'
 import { usd } from '../lib/pricing'
 import { hasPurchased, hasSeenOffer, rememberOfferSeen } from '../lib/purchase-memory'
 
@@ -32,7 +33,8 @@ function useOfferTrigger(enabled: boolean): [boolean, () => void] {
 export function OfferDialog(): JSX.Element | null {
   const { pricing, openPlan, openCheckout } = useCheckout()
   const countdown = useCountdown(pricing.launch)
-  const [open, close] = useOfferTrigger(countdown !== null)
+  const { me, loading } = useSession()
+  const [open, close] = useOfferTrigger(countdown !== null && !loading && !me.lifetime)
   if (!open || openPlan !== null || countdown === null) return null
   const offer = pricing.lifetime
   const claim = (): void => {
