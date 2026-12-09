@@ -8,3 +8,6 @@ lambda.zip
 
 # Local tool state (browser logs, session tokens)
 .gstack/
+
+# Session handoff notes (lists infra IDs; repo is public)
+HANDOFF.md
