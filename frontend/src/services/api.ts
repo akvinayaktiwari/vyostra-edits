@@ -1,3 +1,4 @@
+import type { MeResponse } from '../types/account'
 import type { ApiResult, CheckoutSession, PlanId, PricingSnapshot, VerifyResult } from '../types/pricing'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
@@ -31,4 +32,17 @@ export interface VerifyPayload {
 
 export function verifyCheckout(payload: VerifyPayload): Promise<ApiResult<VerifyResult>> {
   return request<VerifyResult>('/api/checkout/verify', { method: 'POST', body: JSON.stringify(payload) })
+}
+
+export function fetchMe(): Promise<ApiResult<MeResponse>> {
+  return request<MeResponse>('/api/me', { cache: 'no-store' })
+}
+
+export function signOut(): Promise<ApiResult<{ signedOut: boolean }>> {
+  return request<{ signedOut: boolean }>('/api/auth/logout', { method: 'POST' })
+}
+
+/** Full-page navigation target that starts Google sign-in and returns to `next` on this site. */
+export function googleSignInUrl(next: string): string {
+  return `${API_URL}/api/auth/google/start?next=${encodeURIComponent(next)}`
 }

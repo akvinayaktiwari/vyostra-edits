@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useCheckout } from '../hooks/use-checkout'
+import { useSession } from '../hooks/use-session'
+import { googleSignInUrl } from '../services/api'
 import { useCountdown } from '../hooks/use-countdown'
 import { usd } from '../lib/pricing'
 import { Logo } from './ui/primitives'
@@ -31,13 +33,34 @@ export function AnnouncementBar(): JSX.Element {
   )
 }
 
+/** Where "Account" / "Sign in" should point for this visitor, or null when sign-in isn't open yet. */
+function useAccountLink(): { label: string; href: string; picture: string | null } | null {
+  const { me } = useSession()
+  if (me.user) return { label: 'Account', href: '/account', picture: me.user.picture }
+  if (!me.signInAvailable) return null
+  return { label: 'Sign in', href: googleSignInUrl(window.location.pathname), picture: null }
+}
+
 function MenuSheet({ onPick }: { onPick: () => void }): JSX.Element {
+  const account = useAccountLink()
+  const links = account ? [...MENU_LINKS, { label: account.label, href: account.href }] : MENU_LINKS
   return (
     <div className="absolute right-0 top-[54px] w-[280px] rounded-2xl sm:left-1/2 sm:right-auto sm:-translate-x-1/2 bg-black p-2 shadow-2xl ring-1 ring-white/10">
-      {MENU_LINKS.map((l) => (
+      {links.map((l) => (
         <a key={l.href} href={l.href} onClick={onPick} className="block rounded-xl px-3 py-2.5 text-[14px] text-white/80 hover:bg-white/10 hover:text-white">{l.label}</a>
       ))}
     </div>
+  )
+}
+
+function AccountNavLink(): JSX.Element | null {
+  const account = useAccountLink()
+  if (!account) return null
+  return (
+    <a href={account.href} className="flex items-center gap-2 hover:text-brand">
+      {account.picture ? <img src={account.picture} alt="" referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" /> : null}
+      {account.label}
+    </a>
   )
 }
 
@@ -66,7 +89,7 @@ export function SiteHeader(): JSX.Element {
         <nav className="hidden items-center gap-4 text-[15px] md:flex">
           <a href="/docs#tutorial" className="hover:text-brand">How to use</a>
           <a href="/docs" className="hover:text-brand">Docs</a>
-          <a href="/docs#licence" className="hover:text-brand">Log in</a>
+          <AccountNavLink />
         </nav>
       </div>
     </header>
