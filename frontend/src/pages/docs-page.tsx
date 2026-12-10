@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { INSTALL_COMMANDS, SKILLS, SUPPORT_EMAIL } from '../content/site-content'
+import { INSTALL_COMMANDS, SKILL_HIGHLIGHTS, SUPPORT_EMAIL } from '../content/site-content'
 
 function Code({ children }: { children: string }): JSX.Element {
   return <pre className="mt-3 overflow-x-auto rounded-2xl bg-night p-4 font-mono text-sm text-emerald-300">{children}</pre>
@@ -7,7 +7,7 @@ function Code({ children }: { children: string }): JSX.Element {
 
 const TROUBLESHOOTING: ReadonlyArray<{ q: string; a: string }> = [
   { q: 'The tools do not show up in my AI app', a: 'Fully quit and reopen the app. In Claude Code, run `claude mcp list` and check that vyostra-edits says Connected.' },
-  { q: 'It says I have no licence', a: 'Sign in with the same email you paid with. Your licence key is in your purchase confirmation.' },
+  { q: 'It says I have no licence', a: 'Approve with the same email you paid with, and check that your plan is active on your account page.' },
   { q: 'My AI keeps asking for permission', a: 'Choose "Always allow" for the Vyostra Edits tools in your AI app.' },
 ]
 
@@ -32,9 +32,9 @@ export function DocsPage(): JSX.Element {
       </section>
       <section className="mt-12">
         <h2 className="text-2xl font-semibold">3. Make your first short</h2>
-        <Code>/vyostra-edits ~/Desktop/podcast.mp4 use Marquee, cut the pauses first</Code>
-        <p className="mt-4 text-muted">The finished video is saved to <b>Movies/Vyostra Edits</b> on Mac, or <b>Videos\Vyostra Edits</b> on Windows. Keep asking for changes in chat.</p>
-        <p className="mt-4 text-muted">Skills: {SKILLS.map((s) => s.name).join(', ')}.</p>
+        <Code>Edit ~/Desktop/podcast.mp4 into a 9:16 short: cut the pauses, then add animated captions</Code>
+        <p className="mt-4 text-muted">Claude saves the finished MP4 and tells you where; ask for another folder if you like. Keep asking for changes in chat.</p>
+        <p className="mt-4 text-muted">30 skills and 34 styles, including: {SKILL_HIGHLIGHTS.join(', ')}. In Claude Code, type /mcp__vyostra-edits to see them all as slash commands.</p>
       </section>
       <section className="mt-12">
         <h2 className="text-2xl font-semibold">Troubleshooting</h2>

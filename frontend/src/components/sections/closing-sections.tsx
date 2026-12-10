@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, Copy, Plus, X } from 'lucide-react'
-import { FAQ, INSTALL_COMMANDS, INSTALL_STEPS, REQUIREMENTS, SKILLS, SUPPORT_EMAIL } from '../../content/site-content'
+import { FAQ, INSTALL_COMMANDS, INSTALL_STEPS, REQUIREMENTS, SKILL_HIGHLIGHTS, SKILLS, SUPPORT_EMAIL } from '../../content/site-content'
 import { useCheckout } from '../../hooks/use-checkout'
 import { usd } from '../../lib/pricing'
 import { CenteredHeading, Clip, Eyebrow, Reveal } from '../ui/primitives'
@@ -30,9 +30,9 @@ function InstallCommand(): JSX.Element {
 function SkillCommands(): JSX.Element {
   return (
     <>
-      <p className="mt-4 rounded-[12px] bg-brand-soft px-3.5 py-3 text-[14px] w-fit">Make my raw clip ~/Desktop/take1.mov into a Marquee short</p>
-      <p className="mt-4 text-[14px] text-muted">The 9 skills, one command each in Claude Code:</p>
-      <div className="mt-2 flex flex-wrap gap-1.5">{SKILLS.map((s) => <code key={s.slug} className="rounded-md bg-brand-soft px-2 py-1 font-mono text-[13px]">/vyostra-{s.slug}</code>)}</div>
+      <p className="mt-4 rounded-[12px] bg-brand-soft px-3.5 py-3 text-[14px] w-fit">Cut the pauses in ~/Desktop/take1.mov and add animated captions</p>
+      <p className="mt-4 text-[14px] text-muted">A few of the 30 skills you can ask for:</p>
+      <div className="mt-2 flex flex-wrap gap-1.5">{SKILL_HIGHLIGHTS.map((s) => <span key={s} className="rounded-md bg-brand-soft px-2 py-1 text-[13px]">{s}</span>)}</div>
     </>
   )
 }

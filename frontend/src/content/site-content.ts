@@ -100,16 +100,16 @@ export interface FaqItem {
 
 export const FAQ: readonly FaqItem[] = [
   { q: 'What is Vyostra Edits?', a: 'An MCP for Claude and ChatGPT that turns your raw, unedited short clips into finished shorts: tight cuts, motion graphics, sound effects and premium typography. You add it to Claude Code, Claude Desktop or Codex (ChatGPT) once, and every video is made on your computer.' },
-  { q: 'What is an MCP, and why does Claude need one?', a: 'MCP (Model Context Protocol) is how AI apps plug into tools. On its own, Claude can describe an edit but cannot make one. The Vyostra Edits MCP gives it a real timeline, a renderer and nine editing skills.' },
+  { q: 'What is an MCP, and why does Claude need one?', a: 'MCP (Model Context Protocol) is how AI apps plug into tools. On its own, Claude can describe an edit but cannot make one. The Vyostra Edits MCP gives it a renderer, 30 editing skills and 34 ready styles.' },
   { q: 'How do I add Vyostra Edits to Claude or ChatGPT?', a: 'Paste one line into Claude Code or Codex, or run the installer for your system. Then approve in your browser with the email you bought with. The Install section above has the exact steps.' },
   { q: 'Does it work with ChatGPT?', a: 'Yes, through Codex, which comes with paid ChatGPT plans.' },
   { q: 'Do I need the Vyostra Edits desktop app?', a: 'No. Everything happens inside the AI app you already use.' },
-  { q: 'What do I give it?', a: 'A raw clip, ideally vertical and 10 to 60 seconds long. Newsprint only needs a topic or a script.' },
+  { q: 'What do I give it?', a: 'A raw clip, ideally vertical and 10 to 60 seconds long. The animation and voiceover skills only need a topic or a script.' },
   { q: 'What do I get back?', a: 'A 9:16 MP4, 1080×1920, ready for Reels, Shorts and TikTok, plus a timeline you can keep editing by chat.' },
   { q: 'Is Vyostra Edits good for short-form video editing?', a: 'It is built only for that: vertical, sound-on, hook-first video that people watch on their phones.' },
   { q: 'Why is it a good editor for Reels, Shorts and TikTok?', a: 'Every skill is a complete reel recipe covering the cut, captions, motion, camera and sound, so one request gets you a post-ready short instead of a rough cut.' },
-  { q: 'Which skill should I pick?', a: 'Podcast or talking head: Marquee, Slice or Vortex. Explainer: Whiteboard or Newsprint. Mood or lifestyle: Velvet, Noir or Polaroid. Or just describe what you want and let the agent choose.' },
-  { q: 'How do I use a skill?', a: 'Type its command in Claude with your clip, for example /vyostra-marquee ~/Desktop/take1.mov.' },
+  { q: 'Which skill should I pick?', a: 'Podcast or talking head: the talking-head edit, animated captions and video effects. Explainer or data: stat chart, timeline, map route or paper desk. Product: app mockup, screen zoom or exploded teardown. Or just describe what you want and Claude picks the skill.' },
+  { q: 'How do I use a skill?', a: 'Ask in plain words with your clip, for example: add animated captions to ~/Desktop/take1.mov. In Claude Code every skill is also a slash command: type /mcp__vyostra-edits to see them.' },
   { q: 'Which AI app do I need?', a: 'Claude Code, Claude Desktop, or Codex with a paid ChatGPT plan.' },
   { q: 'Do I need to know how to edit video?', a: 'No. Ask for changes the way you would ask an editor. Each change is one undo step on the timeline.' },
   { q: 'How long does it take?', a: 'A few minutes for a short.' },
@@ -126,13 +126,19 @@ export interface InstallStep {
 export const INSTALL_STEPS: readonly InstallStep[] = [
   { title: 'Install the Vyostra Edits MCP', body: 'Paste one line in Claude Code or Codex, or run the installer for your system. It downloads the editor and wires it into your AI apps.' },
   { title: 'It connects itself', body: 'Claude Code, Claude Desktop and Codex pick it up automatically. Nothing to configure. If Claude Code does not pick it up, restart it.' },
-  { title: 'Sign in once, from your AI', body: 'The first time you ask for an edit, Claude or Codex opens your browser so you can sign in. That is it: no app window, no settings.' },
-  { title: 'Ask for an edit', body: 'Give Claude or Codex your raw, unedited clip and a skill, or just say what you want, like you would to an editor. You get an MP4 ready to post.' },
+  { title: 'Approve once in your browser', body: 'The installer opens your browser once so you can approve it with the email you bought with. That is it: no app window, no settings.' },
+  { title: 'Ask for an edit', body: 'Give Claude or Codex your raw, unedited clip and say what you want, like you would to an editor. You get an MP4 ready to post.' },
+]
+
+/** A few of the 30 real skills in the MCP, by their plain names. */
+export const SKILL_HIGHLIGHTS: readonly string[] = [
+  'Animated captions', '51 video effects', 'Talking-head edit', 'Stat chart', '3D map route', 'Timeline',
+  'App mockup', 'Screen zoom', 'Countdown', 'Lower thirds', 'Voiceover', 'Short-form video',
 ]
 
 export const INSTALL_COMMANDS = {
-  mac: 'curl -fsSL https://vyostra.com/edits/install.sh | sh',
-  windows: 'irm https://vyostra.com/edits/install.ps1 | iex',
+  mac: 'curl -fsSL https://edits.vyostra.com/install-mcp.sh | bash',
+  windows: 'irm https://edits.vyostra.com/install-mcp.ps1 | iex',
 } as const
 
 export const REQUIREMENTS: readonly string[] = [

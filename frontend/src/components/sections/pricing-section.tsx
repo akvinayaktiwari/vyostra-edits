@@ -8,7 +8,7 @@ import { BrandTile, CenteredHeading, Reveal } from '../ui/primitives'
 
 const INCLUDED: readonly string[] = [
   'The Vyostra Edits MCP for Claude Code, Claude Desktop and Codex (ChatGPT)',
-  'All 9 skills: Marquee, Slice, Vortex, Newsprint, Noir, Whiteboard, Velvet, Neon and Polaroid',
+  'All 30 skills and 34 ready styles: captions, 51 video effects, stat charts, maps, countdowns and more',
   'Raw clip in, finished short out: cuts, motion graphics, sound effects, typography',
   'Words behind your head, captions on every word',
   'Sound effects on every beat, music ducked under your voice',

@@ -28,11 +28,11 @@ export function SkillsSection(): JSX.Element {
     <section id="skills" className="wrap sec pt-24">
       <Reveal className="grid items-end gap-8 md:grid-cols-[1fr_400px]">
         <div>
-          <Eyebrow color="pink" label="The skills" center={false} />
-          <h2 className="h-display mt-5">9 skills. Each one<br />a finished look.</h2>
+          <Eyebrow color="pink" label="Example looks" center={false} />
+          <h2 className="h-display mt-5">30 skills. 34 styles.<br />Finished looks.</h2>
         </div>
         <p className="text-[16px] leading-[1.5] text-muted">
-          Every skill is a full reel recipe: the cut, the graphics, the captions, the camera moves and the sound. Type its command in Claude with your clip (or a topic, for Newsprint) and that is the whole brief.
+          A few of the looks you can ask for. The skills cover the cut, captions, 51 video effects, motion graphics like stat charts and 3D maps, countdowns, lower thirds and voiceovers. Describe the look with your clip and that is the whole brief.
         </p>
       </Reveal>
       <div className="tray mt-8 grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -40,7 +40,7 @@ export function SkillsSection(): JSX.Element {
       </div>
       {!showAll && hidden > 0 ? (
         <div className="mt-5 text-center">
-          <button onClick={() => setShowAll(true)} className="btn-light h-[46px] px-5 shadow-[0_0_0_1.5px_rgba(15,15,15,0.7)]">Show {hidden} more skill{hidden > 1 ? 's' : ''}</button>
+          <button onClick={() => setShowAll(true)} className="btn-light h-[46px] px-5 shadow-[0_0_0_1.5px_rgba(15,15,15,0.7)]">Show {hidden} more look{hidden > 1 ? 's' : ''}</button>
         </div>
       ) : null}
     </section>

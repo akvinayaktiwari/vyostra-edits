@@ -57,7 +57,7 @@ export function LayersCard(): JSX.Element {
           <span className="flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] text-white/70 ring-1 ring-white/15"><span className="h-1.5 w-1.5 rounded-full bg-brand-light" />5 layers</span>
         </div>
         <LayerStage active={Math.min(active, LAYERS.length - 1)} />
-        <div className="bg-brand py-7 text-center text-[15px] font-medium text-white"><Sparkles className="mr-1.5 inline h-4 w-4" />Every Vyostra Edits skill builds all five, from one raw clip.</div>
+        <div className="bg-brand py-7 text-center text-[15px] font-medium text-white"><Sparkles className="mr-1.5 inline h-4 w-4" />One request can build all five, from one raw clip.</div>
       </div>
       <WorksWith />
     </section>

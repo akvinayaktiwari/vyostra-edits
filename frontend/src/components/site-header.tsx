@@ -7,7 +7,7 @@ import { usd } from '../lib/pricing'
 import { Logo } from './ui/primitives'
 
 const MENU_LINKS: ReadonlyArray<{ label: string; href: string }> = [
-  { label: 'The 9 skills', href: '/#skills' },
+  { label: 'The skills', href: '/#skills' },
   { label: 'Before and after', href: '/#before-after' },
   { label: 'Add it to Claude or ChatGPT', href: '/#mcp' },
   { label: 'Clone a creator', href: '/#clone' },
