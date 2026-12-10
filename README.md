@@ -35,7 +35,7 @@ Give it a raw short clip and get back a finished Reel, Short or TikTok with moti
 - **Clone a creator:** paste a creator and their style is applied to your own footage.
 - **Docs, FAQ and legal pages:** setup for Claude Code, Claude Desktop and Codex (ChatGPT).
 - **Checkout:** Razorpay orders and subscriptions, with HMAC-verified payments and webhooks.
-- **Sign in with Google (optional):** an Account page lists the licences bought with your Google email.
+- **One Vyostra account (optional):** sign in with the same Google login as vyostra.com; an Account page lists your licences.
 - **Works on phones:** checked at 360, 375, 390 and 414 px wide.
 
 <p align="center"><img src="docs/screenshots/mobile-hero.png" alt="Mobile layout" width="280"></p>
@@ -89,31 +89,34 @@ launch-offer popup. The popup opens 3 seconds after load or when the pointer lea
 window, at most once per browser session, and never after a purchase on that device.
 With no deadline set, neither appears.
 
-## Sign in with Google
+## Sign in (shared Vyostra account)
 
-Signing in is optional: guests can still buy with just an email.
-1. `GET /api/auth/google/start?next=/path` sets a signed, 10-minute state cookie and redirects to Google.
-2. `GET /api/auth/google/callback` checks the state, exchanges the code directly with Google, checks the
-   ID token (issuer, audience, expiry, verified email) and sets an HttpOnly, Secure, SameSite=Lax session cookie
-   for 30 days. It then returns to `next`, which may only be a path on the same site.
+Edits has no accounts of its own. Signing in is optional (guests buy with just an email). It uses the **Vyostra account**:
+the same Cognito user pool and Google button as vyostra.com.
+1. `GET /api/auth/start?next=/path` sets a signed, 10-minute state cookie and redirects to the Vyostra Hosted UI (Google).
+2. `GET /api/auth/callback` checks the state, exchanges the code with Cognito, verifies the ID token against the pool's
+   published keys (`aws-jwt-verify`), and sets an HttpOnly, Secure, SameSite=Lax session cookie for 30 days.
+   It then returns to `next`, which may only be a path on the same site.
 3. `GET /api/me` → `{ signInAvailable, user, lifetime, purchases }`. `POST /api/auth/logout` clears the cookie.
 
-Sessions are signed cookies (HMAC with `SESSION_SECRET`), so there's no session table. When a purchase is paid,
-an `OWNER#<email>` row is written, and the Account page reads it with one Query.
-Signed-in buyers always get their licence on their Google email.
+When a purchase is paid, an `OWNER#<email>` row is written, and the Account page reads it with one Query.
 
 ## Payment flow
 
 1. `POST /api/checkout { plan, currency, email }` creates a Razorpay order (lifetime) or subscription (monthly or yearly), plus a `created` purchase with a licence key.
 2. The browser opens Razorpay Checkout.
 3. `POST /api/checkout/verify` checks the HMAC signature with a timing-safe comparison, marks the purchase `paid` exactly once and returns the licence key.
-4. `POST /api/webhooks/razorpay` (`order.paid`, `subscription.charged`, `subscription.cancelled`) is the backup if the browser closes. Events for other products on the same Razorpay account are ignored.
+4. **No webhook needed.** An EventBridge schedule runs every 10 minutes and asks Razorpay directly about unconfirmed
+   checkouts and running subscriptions. That covers closed browsers, renewals and cancellations. It uses the same
+   Razorpay account as Vyostra, with nothing to configure per product. (`POST /api/webhooks/razorpay` still exists if
+   you ever want push updates; it's optional.)
 
 ## Deployment (AWS)
 
 ```
 Browser → CloudFront ─┬─ /*      → S3 (private, Origin Access Control)
                       └─ /api/*  → Lambda Function URL → DynamoDB
+EventBridge (every 10 min) ──────────→ same Lambda → asks Razorpay about pending payments
 ```
 
 - **Frontend:** build with `VITE_API_URL=""` so API calls go to the same domain, then sync `frontend/dist` to S3.
@@ -123,8 +126,8 @@ Browser → CloudFront ─┬─ /*      → S3 (private, Origin Access Control)
   It needs one DynamoDB table (`DYNAMODB_TABLE_PURCHASES`, partition key `pk`, sort key `sk`).
 
 ### Razorpay dashboard
+- Use the Vyostra Razorpay account's API keys. **No webhook** has to be added for this site.
 - Create 2 USD subscription plans, Monthly $29 and Yearly $99, and put their ids in `RAZORPAY_PLAN_MONTHLY` and `RAZORPAY_PLAN_YEARLY`.
-- Add a webhook to `https://<site>/api/webhooks/razorpay` with the events `order.paid`, `subscription.charged`, `subscription.cancelled` and `subscription.completed`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`.
 - USD charges need International Payments turned on for the account.
 
 ## Launch checklist
@@ -132,11 +135,12 @@ Browser → CloudFront ─┬─ /*      → S3 (private, Origin Access Control)
 - [x] Frontend live on S3 + CloudFront
 - [x] Skill, before/after and reel videos
 - [x] Backend on Lambda, with `/api/*` routed through CloudFront
-- [ ] Add the Razorpay keys and plan ids to the Lambda (checkout answers "not open yet" until then)
+- [ ] Add Vyostra's Razorpay keys and the plan ids to the Lambda (checkout answers "not open yet" until then)
 - [ ] Set `LAUNCH_ENDS_AT` to turn on the countdown and the launch-offer popup
-- [x] Google sign-in, session cookie, `/api/me` and Account page
-- [ ] Create the Google OAuth client and add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to the Lambda
-- [ ] Custom domain with an ACM certificate
+- [x] Sign-in with the shared Vyostra account, session cookie, `/api/me` and Account page
+- [x] Payments confirmed by a schedule, with no webhook
+- [ ] Move to edits.vyostra.com (the certificate is requested; DNS at Hostinger)
+- [ ] Edits app client in the Vyostra user pool, and the `COGNITO_*` variables on the Lambda
 - [ ] Point `INSTALL_COMMANDS` in `frontend/src/content/site-content.ts` at the real installer URLs
 - [ ] Email the licence key after payment (e.g. SES); for now it's shown on screen and stored
 - [ ] Re-check the comparison table against each competitor's current pricing
