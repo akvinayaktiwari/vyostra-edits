@@ -21,7 +21,7 @@ function InstallCommand(): JSX.Element {
   }
   return (
     <div className="mt-4 rounded-[12px] bg-[#111] p-3">
-      <div className="flex gap-1">{(['mac', 'windows'] as const).map((o) => <button key={o} onClick={() => setOs(o)} className={`rounded-[8px] px-3 py-1 text-[13px] ${os === o ? 'bg-white/[0.12] text-white' : 'text-white/50'}`}>{o === 'mac' ? 'macOS' : 'Windows'}</button>)}</div>
+      <div className="flex gap-1">{(['mac', 'windows'] as const).map((o) => <button key={o} onClick={() => setOs(o)} className={`rounded-[8px] px-3 py-1 text-[13px] transition-colors ${os === o ? 'bg-white/[0.12] text-white' : 'text-white/50 hover:bg-white/[0.06] hover:text-white'}`}>{o === 'mac' ? 'macOS' : 'Windows'}</button>)}</div>
       <div className="mt-2 flex items-center gap-3"><code className="flex-1 overflow-x-auto whitespace-nowrap font-mono text-[13px] text-white/90">{INSTALL_COMMANDS[os]}</code><button onClick={() => void copy()} className="text-white/60 hover:text-white" aria-label="Copy">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</button></div>
     </div>
   )
@@ -71,7 +71,7 @@ export function FaqSection(): JSX.Element {
       <div className="space-y-2">
         {FAQ.map((item, i) => (
           <div key={item.q} className="rounded-[16px] bg-white shadow-[0_0_0_1px_rgba(15,15,15,0.08)]">
-            <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[17px]" aria-expanded={open === i}>
+            <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[17px] transition-colors hover:bg-ink/[0.03]" aria-expanded={open === i}>
               {item.q}<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-ink/5">{open === i ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}</span>
             </button>
             <div className={`grid transition-all duration-300 ${open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}><p className="overflow-hidden px-6 text-[16px] leading-relaxed text-muted"><span className="block pb-6">{item.a}</span></p></div>
@@ -107,7 +107,7 @@ export function ClosingCta(): JSX.Element {
         <p className="mx-auto mt-12 max-w-[640px] px-6 text-[18px] text-white/65">Lifetime is {usd(pricing.lifetime.price)} once at the launch price, instead of {usd(pricing.lifetime.fullPrice)}. Download right after you buy.</p>
         <div className="mt-7 flex justify-center gap-3">
           <a href="#mcp" className="btn bg-white text-ink shadow-[0_10px_30px_-10px_rgba(255,255,255,0.5)]">Download Vyostra Edits</a>
-          <a href="#pricing" className="btn bg-white/5 text-white ring-1 ring-white/20">See pricing</a>
+          <a href="#pricing" className="btn bg-white/5 text-white ring-1 ring-white/20 hover:bg-white/15 hover:brightness-100">See pricing</a>
         </div>
       </div>
     </section>

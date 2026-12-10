@@ -17,6 +17,13 @@
 }
 
 html { scroll-behavior: smooth; }
+
+/* Anything clickable shows the hand pointer (Tailwind 4 leaves buttons on the arrow) and a clear keyboard focus ring. */
+@layer base {
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary, select, label[for] { cursor: pointer; }
+  button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+  :where(a, button, [role="button"], summary, input, select, textarea):focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+}
 body { @apply bg-paper font-sans text-ink antialiased; }
 h1, h2, h3 { font-weight: 500; }
 
@@ -25,9 +32,10 @@ h1, h2, h3 { font-weight: 500; }
 @utility h-display { font-size: clamp(40px, 5vw, 54px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 500; }
 @utility h-hero { font-size: clamp(44px, 6vw, 70px); line-height: 1.12; letter-spacing: -0.045em; font-weight: 500; }
 @utility lede { @apply text-[18px] leading-[1.5] text-muted; }
-@utility btn { @apply inline-flex h-[44px] items-center justify-center gap-1.5 rounded-[10px] px-5 text-[15px] font-medium transition active:scale-[0.98]; }
-@utility btn-dark { @apply btn bg-ink text-white shadow-[0_1px_0_rgba(255,255,255,0.15)_inset,0_6px_16px_-6px_rgba(0,0,0,0.45)] hover:bg-black; }
-@utility btn-light { @apply btn bg-white text-ink shadow-[0_0_0_1px_rgba(15,15,15,0.08),0_1px_2px_rgba(15,15,15,0.06)] hover:bg-paper; }
+/* Buttons lift a little and change colour on hover, so it is obvious what can be clicked. */
+@utility btn { @apply inline-flex h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-[10px] px-5 text-[15px] font-medium transition duration-150 hover:-translate-y-px hover:brightness-[0.93] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50; }
+@utility btn-dark { @apply btn bg-ink text-white shadow-[0_1px_0_rgba(255,255,255,0.15)_inset,0_6px_16px_-6px_rgba(0,0,0,0.45)] hover:bg-[#33333a] hover:brightness-100 hover:shadow-[0_1px_0_rgba(255,255,255,0.15)_inset,0_10px_22px_-8px_rgba(0,0,0,0.55)]; }
+@utility btn-light { @apply btn bg-white text-ink shadow-[0_0_0_1px_rgba(15,15,15,0.08),0_1px_2px_rgba(15,15,15,0.06)] hover:bg-[#f1f1f3] hover:brightness-100 hover:shadow-[0_0_0_1px_rgba(15,15,15,0.18),0_6px_14px_-6px_rgba(15,15,15,0.18)]; }
 @utility tray { @apply rounded-[28px] bg-[#f0f0f1] p-2 shadow-[inset_0_0_0_1px_rgba(15,15,15,0.04)]; }
 @utility tile { @apply rounded-[18px] bg-white shadow-[0_0_0_1px_rgba(15,15,15,0.06),0_1px_2px_rgba(15,15,15,0.04)]; }
 

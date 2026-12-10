@@ -47,7 +47,7 @@ function CommandRow({ os, where, cmd }: { os: string; where: string; cmd: string
   return (
     <li>
       <p className="text-[13px] text-muted"><b className="text-ink">{os}</b> · {where}</p>
-      <button onClick={() => void copy()} className="mt-1 flex w-full items-center justify-between gap-3 rounded-xl bg-ink px-3 py-2.5 text-left font-mono text-[13px] text-white">
+      <button onClick={() => void copy()} className="mt-1 flex w-full items-center justify-between gap-3 rounded-xl bg-ink px-3 py-2.5 text-left font-mono text-[13px] text-white transition-colors hover:bg-[#2a2a30]">
         <span className="truncate">{cmd}</span>{copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
       </button>
     </li>
@@ -92,7 +92,7 @@ function TokenCard(): JSX.Element {
       <p className="flex items-center gap-2 font-medium"><KeyRound className="h-4 w-4" /> Personal install token</p>
       <p className="mt-1 text-[14px] text-muted">Skips the browser approval step, for example on a computer without a browser. Shown once. Keep it private.</p>
       {token ? (
-        <button onClick={() => void copy(token)} className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-brand bg-brand-soft px-3 py-2 text-left font-mono text-[13px] text-brand">
+        <button onClick={() => void copy(token)} className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-brand bg-brand-soft px-3 py-2 text-left font-mono text-[13px] text-brand transition-colors hover:bg-brand/15">
           <span className="truncate">{token}</span>{copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
         </button>
       ) : <button onClick={() => void create()} className="btn-dark mt-4">Create a token</button>}

@@ -23,7 +23,7 @@ export function AnnouncementBar(): JSX.Element {
   const claimed = o.tierCapacity ? ` (${o.soldInTier}/${o.tierCapacity} claimed)` : ''
   const countdown = useCountdown(pricing.launch)
   return (
-    <a href="/#pricing" className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap bg-black px-3 py-2 text-[13px] text-white sm:px-4 sm:text-[14px]">
+    <a href="/#pricing" className="flex min-h-11 items-center justify-center gap-1 whitespace-nowrap bg-black px-3 py-2 text-[13px] text-white transition-colors hover:bg-[#1c1c20] sm:px-4 sm:text-[14px]">
       <span><span className="hidden sm:inline">Launch price: </span>Lifetime for <b className="font-medium text-brand-light">{usd(o.price)}</b></span>
       <s className="text-white/50">{usd(o.fullPrice)}</s>
       {o.slotsLeft !== null ? <span className={countdown ? 'hidden sm:inline' : ''}>· {o.slotsLeft} left<span className="hidden sm:inline">{claimed}</span></span> : null}
@@ -57,7 +57,7 @@ function AccountNavLink(): JSX.Element | null {
   const account = useAccountLink()
   if (!account) return null
   return (
-    <a href={account.href} className="flex items-center gap-2 hover:text-brand">
+    <a href={account.href} className="flex items-center gap-2 transition-colors hover:text-brand">
       {account.picture ? <img src={account.picture} alt="" referrerPolicy="no-referrer" className="h-6 w-6 rounded-full" /> : null}
       {account.label}
     </a>
@@ -82,8 +82,8 @@ export function SiteHeader(): JSX.Element {
       <div className="flex h-[68px] items-center justify-between gap-3 px-4 sm:h-[78px] sm:px-10">
         <Logo />
         <div className="relative flex shrink-0 items-center gap-1 rounded-[14px] bg-black p-1.5 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)]">
-          <button onClick={() => setOpen((o) => !o)} aria-label="Menu" className="flex h-[34px] items-center gap-2.5 rounded-[10px] px-3 text-[14px] text-white sm:px-3.5"><MenuIcon /><span className="hidden sm:inline">Menu</span></button>
-          <button onClick={() => openCheckout('lifetime')} className="h-[34px] whitespace-nowrap rounded-[10px] bg-white px-3 text-[13px] font-medium text-ink sm:px-3.5">Buy now · {usd(pricing.lifetime.price)}</button>
+          <button onClick={() => setOpen((o) => !o)} aria-label="Menu" className="flex h-[34px] items-center gap-2.5 rounded-[10px] px-3 text-[14px] text-white transition-colors hover:bg-white/15 sm:px-3.5"><MenuIcon /><span className="hidden sm:inline">Menu</span></button>
+          <button onClick={() => openCheckout('lifetime')} className="h-[34px] whitespace-nowrap rounded-[10px] bg-white px-3 text-[13px] font-medium text-ink transition-colors hover:bg-brand-light sm:px-3.5">Buy now · {usd(pricing.lifetime.price)}</button>
           {open ? <MenuSheet onPick={() => setOpen(false)} /> : null}
         </div>
         <nav className="hidden items-center gap-4 text-[15px] md:flex">

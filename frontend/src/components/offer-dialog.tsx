@@ -50,7 +50,7 @@ export function OfferDialog(): JSX.Element | null {
         <p className="mt-2 text-[15px] text-muted">One payment, every update, yours forever{offer.slotsLeft !== null ? `. ${offer.slotsLeft} spots left at this price.` : '.'}</p>
         <p className="mt-5 rounded-2xl bg-paper px-4 py-3 font-mono text-[18px] tabular-nums">Offer ends in {countdown}</p>
         <button onClick={claim} className="btn-dark mt-5 w-full">Claim Lifetime for {usd(offer.price)} →</button>
-        <button onClick={close} className="mt-3 text-[13px] text-muted underline underline-offset-4">No thanks</button>
+        <button onClick={close} className="mt-3 text-[13px] text-muted underline underline-offset-4 hover:text-ink">No thanks</button>
       </div>
     </div>
   )

@@ -26,7 +26,7 @@ function LicenceRow({ purchase }: { purchase: OwnedPurchase }): JSX.Element {
         <p className="font-medium">Vyostra Edits {PLAN_NAME[purchase.plan]}</p>
         <p className="text-[13px] text-muted">{purchase.paidAt ? `Bought ${new Date(purchase.paidAt).toLocaleDateString()}` : 'Payment pending'}</p>
       </div>
-      <button onClick={() => void copy()} className="flex items-center gap-2 rounded-xl border border-dashed border-brand bg-brand-soft px-3 py-2 font-mono text-[14px] font-semibold text-brand">
+      <button onClick={() => void copy()} className="flex items-center gap-2 rounded-xl border border-dashed border-brand bg-brand-soft px-3 py-2 font-mono text-[14px] font-semibold text-brand transition-colors hover:bg-brand/15">
         {purchase.licenseKey} {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       </button>
     </li>
