@@ -1,4 +1,4 @@
-import { googleSignInUrl } from '../../services/api'
+import { signInUrl } from '../../services/api'
 
 function GoogleMark(): JSX.Element {
   return (
@@ -11,11 +11,12 @@ function GoogleMark(): JSX.Element {
   )
 }
 
-/** A full-page link: Google sign-in needs a top-level navigation, not fetch. */
+/** A full-page link: sign-in with the shared Vyostra account (Google) needs a top-level navigation, not fetch. */
 export function GoogleSignInButton({ next, className = '' }: { next: string; className?: string }): JSX.Element {
   return (
-    <a href={googleSignInUrl(next)} className={`btn-light gap-2.5 ${className}`}>
-      <GoogleMark /> Sign in with Google
-    </a>
+    <div className={className}>
+      <a href={signInUrl(next)} className="btn-light gap-2.5"><GoogleMark /> Continue with Google</a>
+      <p className="mt-2 text-[12px] text-muted">Uses your Vyostra account, the same one as vyostra.com.</p>
+    </div>
   )
 }

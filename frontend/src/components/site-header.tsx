@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useCheckout } from '../hooks/use-checkout'
 import { useSession } from '../hooks/use-session'
-import { googleSignInUrl } from '../services/api'
+import { signInUrl } from '../services/api'
 import { useCountdown } from '../hooks/use-countdown'
 import { usd } from '../lib/pricing'
 import { Logo } from './ui/primitives'
@@ -38,7 +38,7 @@ function useAccountLink(): { label: string; href: string; picture: string | null
   const { me } = useSession()
   if (me.user) return { label: 'Account', href: '/account', picture: me.user.picture }
   if (!me.signInAvailable) return null
-  return { label: 'Sign in', href: googleSignInUrl(window.location.pathname), picture: null }
+  return { label: 'Sign in', href: signInUrl(window.location.pathname), picture: null }
 }
 
 function MenuSheet({ onPick }: { onPick: () => void }): JSX.Element {

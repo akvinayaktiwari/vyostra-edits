@@ -52,8 +52,8 @@ function Licences({ purchases }: { purchases: OwnedPurchase[] }): JSX.Element {
   if (paid.length === 0) {
     return (
       <div className="mt-8 rounded-2xl bg-white p-6 text-center shadow-[0_0_0_1px_rgba(15,15,15,0.08)]">
-        <p className="font-medium">No licence on this Google account yet</p>
-        <p className="mt-1 text-[14px] text-muted">Bought with a different email? Sign in with that Google account, or email us.</p>
+        <p className="font-medium">No licence on this Vyostra account yet</p>
+        <p className="mt-1 text-[14px] text-muted">Bought with a different email? Sign in with that account, or email us.</p>
         <button onClick={() => openCheckout('lifetime')} className="btn-dark mt-5">Get Lifetime for {usd(pricing.lifetime.price)} →</button>
       </div>
     )
@@ -70,7 +70,7 @@ function SignedOut({ available, error }: { available: boolean; error: string | n
   return (
     <div className="mt-8 rounded-2xl bg-white p-6 text-center shadow-[0_0_0_1px_rgba(15,15,15,0.08)]">
       <p className="font-medium">Sign in to see your licence</p>
-      <p className="mt-1 text-[14px] text-muted">Use the Google account with the email you bought with.</p>
+      <p className="mt-1 text-[14px] text-muted">Use your Vyostra account (Google) with the email you bought with.</p>
       {error ? <p className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-[14px] text-rose-700">{error}</p> : null}
       {available ? <GoogleSignInButton next="/account" className="mt-5" /> : <p className="mt-5 text-[14px] text-muted">Sign-in opens soon. Lost your licence key? Email {SUPPORT_EMAIL} with your payment ID.</p>}
     </div>

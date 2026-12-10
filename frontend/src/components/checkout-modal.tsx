@@ -77,7 +77,7 @@ function CheckoutForm({ plan, payment }: { plan: PlanId; payment: UseRazorpayPay
       <label className="mt-6 block text-left text-sm font-medium">Email for your licence
         <input type="email" required value={email} readOnly={signedInEmail !== null} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5 w-full rounded-xl border border-line px-4 py-3 outline-none focus:border-brand read-only:bg-paper read-only:text-muted" />
       </label>
-      {signedInEmail ? <p className="mt-1.5 text-left text-xs text-muted">Linked to your Google account. Your licence will show on your Account page.</p> : null}
+      {signedInEmail ? <p className="mt-1.5 text-left text-xs text-muted">Linked to your Vyostra account. Your licence will show on your Account page.</p> : null}
       {payment.error ? <p className="mt-3 rounded-xl bg-rose-50 px-4 py-3 text-left text-sm text-rose-700">{payment.error}</p> : null}
       <button type="submit" disabled={busy} className="btn-dark mt-5 w-full disabled:opacity-60">
         {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> {payment.stage === 'verifying' ? 'Confirming payment…' : 'Opening checkout…'}</> : payment.stage === 'failed' ? 'Try again' : 'Continue to payment'}
