@@ -276,3 +276,28 @@ export interface ReleaseManifest {
 export interface PublicRelease extends Omit<ReleaseManifest, 'files'> {
   files: Array<{ name: string; size: number; url: string }>
 }
+
+/** One runnable folder of the engine (a pack or a style engine), stored as its own zip. */
+export interface McpBundle {
+  name: string
+  path: string
+  size: number
+  key: string
+}
+
+/** latest-mcp-server.json: the subscriber MCP, its engine text and its runnable folders. */
+export interface McpManifest {
+  version: string
+  engineVersion: string
+  published: string
+  server: { key: string; size: number }
+  content: { key: string }
+  bundles: McpBundle[]
+}
+
+export interface PublicMcpRelease {
+  version: string
+  engineVersion: string
+  published: string
+  size: number
+}

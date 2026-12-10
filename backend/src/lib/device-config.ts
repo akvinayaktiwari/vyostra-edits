@@ -13,3 +13,5 @@ export const ACCESS_TOKEN_PREFIX = 'vye_'
 /** Signed download links from S3 stay valid this long. */
 export const DOWNLOAD_URL_TTL_S = 5 * 60
 export const RELEASE_MANIFESTS = { desktop: 'latest.json', mcp: 'latest-mcp.json' } as const
+/** The subscriber MCP's manifest in the releases bucket. */
+export const MCP_MANIFEST = 'latest-mcp-server.json'

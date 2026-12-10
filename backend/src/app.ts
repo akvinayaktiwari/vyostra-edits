@@ -10,6 +10,7 @@ import { webhookRoutes } from './routes/webhook-routes.js'
 import { accountRoutes } from './routes/account-routes.js'
 import { downloadRoutes } from './routes/download-routes.js'
 import { licenseRoutes } from './routes/license-routes.js'
+import { mcpRoutes } from './routes/mcp-routes.js'
 
 export const app = new Hono()
 
@@ -25,6 +26,7 @@ app.route('/api/me', meRoutes)
 app.route('/api/account', accountRoutes)
 app.route('/api/download', downloadRoutes)
 app.route('/api/license', licenseRoutes)
+app.route('/api/mcp', mcpRoutes)
 
 app.onError((error, c) => {
   if (error instanceof AppError) {

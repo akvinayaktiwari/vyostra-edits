@@ -32,6 +32,13 @@ const INSTALL_COMMANDS = [
   { os: 'Windows', where: 'PowerShell · Windows 10+', cmd: 'irm https://edits.vyostra.com/install.ps1 | iex' },
 ] as const
 
+const MCP_COMMANDS = [
+  { os: 'Mac', where: 'Terminal · macOS 12+ · Node.js 18+', cmd: 'curl -fsSL https://edits.vyostra.com/install-mcp.sh | bash' },
+  { os: 'Windows', where: 'PowerShell · Windows 10+ · Node.js 18+', cmd: 'irm https://edits.vyostra.com/install-mcp.ps1 | iex' },
+] as const
+
+type Command = { os: string; where: string; cmd: string }
+
 function CommandRow({ os, where, cmd }: { os: string; where: string; cmd: string }): JSX.Element {
   const [copied, setCopied] = useState(false)
   async function copy(): Promise<void> {
@@ -48,14 +55,24 @@ function CommandRow({ os, where, cmd }: { os: string; where: string; cmd: string
 }
 
 /** Orion-style one-liners: the installer opens the browser to approve, then installs into Claude Code. */
-function InstallCard(): JSX.Element {
+function InstallCard({ title, blurb, commands }: { title: string; blurb: string; commands: readonly Command[] }): JSX.Element {
   return (
     <div className={CARD}>
-      <p className="font-medium">Install with one command</p>
-      <p className="mt-1 text-[14px] text-muted">It opens your browser once so you can approve with this account, then adds the skills to Claude Code.</p>
-      <ul className="mt-4 space-y-3">{INSTALL_COMMANDS.map((c) => <CommandRow key={c.os} {...c} />)}</ul>
+      <p className="font-medium">{title}</p>
+      <p className="mt-1 text-[14px] text-muted">{blurb}</p>
+      <ul className="mt-4 space-y-3">{commands.map((c) => <CommandRow key={c.os} {...c} />)}</ul>
     </div>
   )
+}
+
+function McpCard(): JSX.Element {
+  return <InstallCard title="Add the Vyostra Edits MCP to Claude" commands={MCP_COMMANDS}
+    blurb="Works with Claude Code, Claude Desktop and Codex. It opens your browser once so you can approve with this account, then connects every skill and style." />
+}
+
+function EngineCard(): JSX.Element {
+  return <InstallCard title="Lifetime: install the full engine" commands={INSTALL_COMMANDS}
+    blurb="Puts the whole engine (skills, styles and packs) on your computer and adds the skills to Claude Code. Yours to keep." />
 }
 
 function TokenCard(): JSX.Element {
@@ -88,7 +105,8 @@ export function DownloadPage(): JSX.Element {
   const { me, loading } = useSession()
   const { openCheckout } = useCheckout()
   const [release, setRelease] = useState<PublicRelease | null>(null)
-  const owner = me.lifetime || me.plan !== null
+  const owner = me.lifetime
+  const subscriber = !me.lifetime && me.plan !== null
   useEffect(() => {
     document.title = 'Download · Vyostra Edits'
     void fetchLatestRelease('mcp').then((res) => setRelease(res.success ? res.data : null))
@@ -99,8 +117,9 @@ export function DownloadPage(): JSX.Element {
       <p className="mt-3 text-muted">For Vyostra Edits owners. Downloads are tied to the Vyostra account you bought with.</p>
       {loading ? <Loader2 className="mt-10 h-6 w-6 animate-spin text-muted" /> : null}
       {!loading && !me.user ? <div className={CARD}><p className="font-medium">Log in to download</p><GoogleSignInButton next="/download" className="mt-4" /></div> : null}
-      {!loading && me.user && !owner ? <div className={CARD}><p className="font-medium">Downloads are for Vyostra Edits owners</p><p className="mt-1 text-[14px] text-muted">Get Vyostra Edits, then download right here.</p><button onClick={() => openCheckout('lifetime')} className="btn-dark mt-4">Get Lifetime</button></div> : null}
-      {!loading && me.user && owner ? <><InstallCard /><ReleaseCard release={release} /><TokenCard /></> : null}
+      {!loading && me.user && subscriber ? <><McpCard /><div className={CARD}><p className="font-medium">Want the engine files to keep?</p><p className="mt-1 text-[14px] text-muted">The full engine download comes with Lifetime.</p><button onClick={() => openCheckout('lifetime')} className="btn-light mt-4">Upgrade to Lifetime</button></div><TokenCard /></> : null}
+      {!loading && me.user && !owner && !subscriber ? <div className={CARD}><p className="font-medium">Get a plan to use Vyostra Edits</p><p className="mt-1 text-[14px] text-muted">Get Vyostra Edits, then download right here.</p><button onClick={() => openCheckout('lifetime')} className="btn-dark mt-4">Get Lifetime</button></div> : null}
+      {!loading && me.user && owner ? <><McpCard /><EngineCard /><ReleaseCard release={release} /><TokenCard /></> : null}
     </main>
   )
 }

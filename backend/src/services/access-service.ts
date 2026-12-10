@@ -43,6 +43,6 @@ export async function createPersonalToken(sessionCookie: string | undefined): Pr
   const user = readSession(sessionCookie)
   if (!user) throw new AppError('UNAUTHENTICATED', 'Sign in first')
   const entitlement = await getEntitlement(user.email)
-  if (!entitlement.active) throw new AppError('FORBIDDEN', 'This account has no Vyostra Edits licence yet.')
+  if (!entitlement.active) throw new AppError('FORBIDDEN', 'This account has no Vyostra Edits plan yet.')
   return issueAccessToken(user.email, 'personal')
 }

@@ -32,7 +32,7 @@ function PlanCard(p: PlanProps): JSX.Element {
       <div className="mt-8"><Price amount={p.amount} unit={p.unit} /></div>
       <p className="mt-2 text-[14px] text-muted">{p.note}</p>
       <ul className="mt-6 flex-1 space-y-3 border-t border-line pt-6 text-[14px]">
-        <li className="flex items-center gap-2.5"><Check className="h-4 w-4" />Everything in Vyostra Edits</li>
+        <li className="flex items-center gap-2.5"><Check className="h-4 w-4" />The Vyostra Edits MCP</li>
         <li className="flex items-center gap-2.5"><Check className="h-4 w-4" />Updates while you pay</li>
         <li className="flex items-center gap-2.5 text-muted"><X className="h-4 w-4 text-soft" />{p.lastLine}</li>
       </ul>
@@ -65,7 +65,7 @@ function LifetimeCard(): JSX.Element {
       <p className="mb-5 mt-3 text-[14px] font-medium">Same as one month. Yours forever.</p>
       <TierMeter offer={o} light />
       <ul className="mt-6 flex-1 space-y-3 border-t border-white/10 pt-6 text-[14px]">
-        {['Everything in Vyostra Edits', 'Every update, for good', 'No renewals, ever'].map((f) => <li key={f} className="flex items-center gap-2.5"><CircleCheck className="h-[18px] w-[18px] fill-brand text-night" />{f}</li>)}
+        {['Everything in Vyostra Edits', 'The full engine download', 'Every update, for good', 'No renewals, ever'].map((f) => <li key={f} className="flex items-center gap-2.5"><CircleCheck className="h-[18px] w-[18px] fill-brand text-night" />{f}</li>)}
       </ul>
       <button onClick={() => openCheckout('lifetime')} className="btn mt-8 h-[50px] w-full bg-white text-[16px] text-ink">Claim Lifetime for {usd(o.price)}</button>
       <p className="mt-4 text-center text-[13px] text-white/50">Launch price. It goes up as spots sell.</p>
