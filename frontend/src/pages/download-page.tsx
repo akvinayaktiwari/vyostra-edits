@@ -16,13 +16,44 @@ function ReleaseCard({ release }: { release: PublicRelease | null }): JSX.Elemen
   const date = new Date(release.published).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
   return (
     <div className={CARD}>
-      <p className="font-medium">Vyostra Edits MCP {release.version}</p>
-      <p className="text-[13px] text-muted">{date} · macOS 12+ · Windows 10+</p>
+      <p className="font-medium">Vyostra Edits {release.version}</p>
+      <p className="text-[13px] text-muted">{date} · macOS 12+ · Windows 10+ · Claude Code</p>
       <ul className="mt-4 space-y-2">
         {release.files.map((f) => (
           <li key={f.name}><a href={f.url} className="btn-light w-full justify-between gap-3"><span className="truncate">{f.name}</span><span className="flex items-center gap-2 text-muted">{mb(f.size)} <Download className="h-4 w-4" /></span></a></li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+const INSTALL_COMMANDS = [
+  { os: 'Mac', where: 'Terminal · macOS 12+', cmd: 'curl -fsSL https://edits.vyostra.com/install.sh | bash' },
+  { os: 'Windows', where: 'PowerShell · Windows 10+', cmd: 'irm https://edits.vyostra.com/install.ps1 | iex' },
+] as const
+
+function CommandRow({ os, where, cmd }: { os: string; where: string; cmd: string }): JSX.Element {
+  const [copied, setCopied] = useState(false)
+  async function copy(): Promise<void> {
+    await navigator.clipboard.writeText(cmd).then(() => setCopied(true), (e: unknown) => console.warn('[download] clipboard', e))
+  }
+  return (
+    <li>
+      <p className="text-[13px] text-muted"><b className="text-ink">{os}</b> · {where}</p>
+      <button onClick={() => void copy()} className="mt-1 flex w-full items-center justify-between gap-3 rounded-xl bg-ink px-3 py-2.5 text-left font-mono text-[13px] text-white">
+        <span className="truncate">{cmd}</span>{copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
+      </button>
+    </li>
+  )
+}
+
+/** Orion-style one-liners: the installer opens the browser to approve, then installs into Claude Code. */
+function InstallCard(): JSX.Element {
+  return (
+    <div className={CARD}>
+      <p className="font-medium">Install with one command</p>
+      <p className="mt-1 text-[14px] text-muted">It opens your browser once so you can approve with this account, then adds the skills to Claude Code.</p>
+      <ul className="mt-4 space-y-3">{INSTALL_COMMANDS.map((c) => <CommandRow key={c.os} {...c} />)}</ul>
     </div>
   )
 }
@@ -69,7 +100,7 @@ export function DownloadPage(): JSX.Element {
       {loading ? <Loader2 className="mt-10 h-6 w-6 animate-spin text-muted" /> : null}
       {!loading && !me.user ? <div className={CARD}><p className="font-medium">Log in to download</p><GoogleSignInButton next="/download" className="mt-4" /></div> : null}
       {!loading && me.user && !owner ? <div className={CARD}><p className="font-medium">Downloads are for Vyostra Edits owners</p><p className="mt-1 text-[14px] text-muted">Get Vyostra Edits, then download right here.</p><button onClick={() => openCheckout('lifetime')} className="btn-dark mt-4">Get Lifetime</button></div> : null}
-      {!loading && me.user && owner ? <><ReleaseCard release={release} /><TokenCard /></> : null}
+      {!loading && me.user && owner ? <><InstallCard /><ReleaseCard release={release} /><TokenCard /></> : null}
     </main>
   )
 }
