@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react'
+import { Check, Copy, Download, KeyRound, Loader2 } from 'lucide-react'
+import { GoogleSignInButton } from '../components/ui/google-button'
+import { useCheckout } from '../hooks/use-checkout'
+import { useSession } from '../hooks/use-session'
+import { createInstallToken, fetchLatestRelease } from '../services/api'
+import type { PublicRelease } from '../types/account'
+
+const CARD = 'mt-8 rounded-2xl bg-white p-6 shadow-[0_0_0_1px_rgba(15,15,15,0.08)]'
+const mb = (bytes: number) => `${Math.round(bytes / 1048576)} MB`
+
+function ReleaseCard({ release }: { release: PublicRelease | null }): JSX.Element {
+  if (!release) {
+    return <div className={CARD}><p className="font-medium">The first release is on its way</p><p className="mt-1 text-[14px] text-muted">This page lights up the moment it's published.</p></div>
+  }
+  const date = new Date(release.published).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  return (
+    <div className={CARD}>
+      <p className="font-medium">Vyostra Edits MCP {release.version}</p>
+      <p className="text-[13px] text-muted">{date} · macOS 12+ · Windows 10+</p>
+      <ul className="mt-4 space-y-2">
+        {release.files.map((f) => (
+          <li key={f.name}><a href={f.url} className="btn-light w-full justify-between gap-3"><span className="truncate">{f.name}</span><span className="flex items-center gap-2 text-muted">{mb(f.size)} <Download className="h-4 w-4" /></span></a></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function TokenCard(): JSX.Element {
+  const [token, setToken] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  async function create(): Promise<void> {
+    const res = await createInstallToken()
+    if (res.success) setToken(res.data.token)
+    else setError(res.error)
+  }
+  async function copy(value: string): Promise<void> {
+    await navigator.clipboard.writeText(value).then(() => setCopied(true), (e: unknown) => console.warn('[download] clipboard', e))
+  }
+  return (
+    <div className={CARD}>
+      <p className="flex items-center gap-2 font-medium"><KeyRound className="h-4 w-4" /> Personal install token</p>
+      <p className="mt-1 text-[14px] text-muted">Skips the browser approval step, for example on a computer without a browser. Shown once. Keep it private.</p>
+      {token ? (
+        <button onClick={() => void copy(token)} className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-brand bg-brand-soft px-3 py-2 text-left font-mono text-[13px] text-brand">
+          <span className="truncate">{token}</span>{copied ? <Check className="h-4 w-4 shrink-0" /> : <Copy className="h-4 w-4 shrink-0" />}
+        </button>
+      ) : <button onClick={() => void create()} className="btn-dark mt-4">Create a token</button>}
+      {error ? <p className="mt-3 text-[14px] text-rose-700">{error}</p> : null}
+    </div>
+  )
+}
+
+export function DownloadPage(): JSX.Element {
+  const { me, loading } = useSession()
+  const { openCheckout } = useCheckout()
+  const [release, setRelease] = useState<PublicRelease | null>(null)
+  const owner = me.lifetime || me.plan !== null
+  useEffect(() => {
+    document.title = 'Download · Vyostra Edits'
+    void fetchLatestRelease('mcp').then((res) => setRelease(res.success ? res.data : null))
+  }, [])
+  return (
+    <main className="mx-auto max-w-2xl px-5 py-16 sm:py-20">
+      <h1 className="text-[40px] font-medium tracking-[-0.03em]">Add Vyostra Edits to your AI agent</h1>
+      <p className="mt-3 text-muted">For Vyostra Edits owners. Downloads are tied to the Vyostra account you bought with.</p>
+      {loading ? <Loader2 className="mt-10 h-6 w-6 animate-spin text-muted" /> : null}
+      {!loading && !me.user ? <div className={CARD}><p className="font-medium">Log in to download</p><GoogleSignInButton next="/download" className="mt-4" /></div> : null}
+      {!loading && me.user && !owner ? <div className={CARD}><p className="font-medium">Downloads are for Vyostra Edits owners</p><p className="mt-1 text-[14px] text-muted">Get Vyostra Edits, then download right here.</p><button onClick={() => openCheckout('lifetime')} className="btn-dark mt-4">Get Lifetime</button></div> : null}
+      {!loading && me.user && owner ? <><ReleaseCard release={release} /><TokenCard /></> : null}
+    </main>
+  )
+}

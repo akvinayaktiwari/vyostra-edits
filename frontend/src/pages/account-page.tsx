@@ -6,7 +6,7 @@ import { useCheckout } from '../hooks/use-checkout'
 import { SUPPORT_EMAIL } from '../content/site-content'
 import { useSession } from '../hooks/use-session'
 import { usd } from '../lib/pricing'
-import type { OwnedPurchase, SessionUser } from '../types/account'
+import type { ActivePlan, OwnedPurchase, SessionUser } from '../types/account'
 
 const PLAN_NAME: Record<OwnedPurchase['plan'], string> = { monthly: 'Monthly', yearly: 'Yearly', lifetime: 'Lifetime' }
 
@@ -46,6 +46,18 @@ function Profile({ user, onSignOut }: { user: SessionUser; onSignOut: () => void
   )
 }
 
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** Orion's plan note: "Renews on …" or "Cancelled. You can use the app until …". */
+function PlanNote({ plan }: { plan: ActivePlan }): JSX.Element {
+  const name = plan.plan === 'yearly' ? 'Yearly' : 'Monthly'
+  const end = plan.periodEnd ? shortDate(plan.periodEnd) : null
+  const note = plan.status === 'cancelled'
+    ? `Cancelled. You can use the app until ${end ?? 'the end of the paid period'}.`
+    : end ? `Renews on ${end}. Every update is included.` : 'Active. Every update is included.'
+  return <p className="mt-6 rounded-2xl bg-brand-soft px-4 py-3 text-[14px]"><b>Vyostra Edits {name}</b> · {note}</p>
+}
+
 function Licences({ purchases }: { purchases: OwnedPurchase[] }): JSX.Element {
   const { pricing, openCheckout } = useCheckout()
   const paid = purchases.filter((p) => p.status === 'paid')
@@ -61,7 +73,7 @@ function Licences({ purchases }: { purchases: OwnedPurchase[] }): JSX.Element {
   return (
     <>
       <ul className="mt-8 space-y-3">{paid.map((p) => <LicenceRow key={p.providerId} purchase={p} />)}</ul>
-      <a href="/docs" className="btn-dark mt-6">Install Vyostra Edits</a>
+      <a href="/download" className="btn-dark mt-6">Install Vyostra Edits</a>
     </>
   )
 }
@@ -87,7 +99,7 @@ export function AccountPage(): JSX.Element {
     <main className="mx-auto max-w-2xl px-5 py-16 sm:py-20">
       <h1 className="text-[40px] font-medium tracking-[-0.03em]">Your account</h1>
       {loading ? <Loader2 className="mt-10 h-6 w-6 animate-spin text-muted" /> : null}
-      {!loading && me.user ? <div className="mt-8"><Profile user={me.user} onSignOut={() => void signOut()} /><Licences purchases={me.purchases} /></div> : null}
+      {!loading && me.user ? <div className="mt-8"><Profile user={me.user} onSignOut={() => void signOut()} />{me.plan ? <PlanNote plan={me.plan} /> : null}<Licences purchases={me.purchases} /></div> : null}
       {!loading && !me.user ? <SignedOut available={me.signInAvailable} error={error} /> : null}
     </main>
   )
