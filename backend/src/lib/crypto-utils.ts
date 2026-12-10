@@ -21,3 +21,26 @@ export function generateLicenseKey(): string {
   const groups = [chars.slice(0, 4), chars.slice(4, 8), chars.slice(8, 12)].map((g) => g.join(''))
   return `VYO-${groups.join('-')}`
 }
+
+/** Hex SHA-256. Tokens and device secrets are stored only as this hash, never in plain text. */
+export function sha256Hex(value: string): string {
+  return crypto.createHash('sha256').update(value).digest('hex')
+}
+
+/** 32 random bytes, base64url: unguessable secrets for tokens and device polling. */
+export function randomSecret(): string {
+  return crypto.randomBytes(32).toString('base64url')
+}
+
+/** A short human code from a fixed alphabet, grouped as XXXX-XXXX. */
+export function randomUserCode(alphabet: string): string {
+  const chars = [...crypto.randomBytes(8)].map((b) => alphabet[b % alphabet.length])
+  return `${chars.slice(0, 4).join('')}-${chars.slice(4).join('')}`
+}
+
+/** Constant-time equality of two hex digests of the same length. */
+export function sameDigest(a: string, b: string): boolean {
+  const left = Buffer.from(a, 'hex')
+  const right = Buffer.from(b, 'hex')
+  return left.length === right.length && left.length > 0 && crypto.timingSafeEqual(left, right)
+}
