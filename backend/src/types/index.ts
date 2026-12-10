@@ -126,7 +126,7 @@ export interface RazorpayWebhookEvent {
   }
 }
 
-/** The signed-in person, from Google. Stored only inside the signed session cookie. */
+/** The signed-in Vyostra account. Stored only inside the signed session cookie. */
 export interface SessionUser {
   sub: string
   email: string
@@ -143,18 +143,6 @@ export interface SessionClaims extends SessionUser {
 export interface OAuthState {
   nonce: string
   next: string
-  exp: number
-}
-
-/** The ID-token claims this app reads after a direct, TLS-protected token exchange with Google. */
-export interface GoogleIdClaims {
-  iss: string
-  aud: string
-  sub: string
-  email: string
-  email_verified: boolean
-  name?: string
-  picture?: string
   exp: number
 }
 
@@ -182,4 +170,20 @@ export interface SignInStart {
 export interface SignInResult {
   sessionCookie: string
   next: string
+}
+
+/** An unpaid checkout the reconcile job still asks Razorpay about (no webhook needed). */
+export interface PendingCheckout {
+  providerId: string
+  kind: PurchaseKind
+  createdAt: string
+}
+
+export type SubscriptionLifecycle = 'pending' | 'live' | 'ended'
+
+export interface ReconcileSummary {
+  confirmed: number
+  ended: number
+  abandoned: number
+  failed: number
 }

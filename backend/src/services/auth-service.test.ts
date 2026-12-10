@@ -1,16 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { decodeSignedToken, encodeSignedToken } from '../lib/signed-token.js'
-import { parseGoogleIdToken, readSession, safeNextPath, startGoogleSignIn } from './auth-service.js'
 
-const CLIENT_ID = 'client-123.apps.googleusercontent.com'
+vi.mock('../repositories/vyostra-auth-repository.js', () => ({
+  exchangeCode: vi.fn(async () => 'id-token'),
+  verifyIdToken: vi.fn(async () => ({ sub: '42', email: 'ada@example.com', name: null })),
+}))
+const repo = await import('../repositories/vyostra-auth-repository.js')
+const { completeSignIn, readSession, safeNextPath, startSignIn } = await import('./auth-service.js')
+
 const SECRET = 'test-session-secret'
-
-function idToken(claims: Record<string, unknown>): string {
-  const part = (o: object): string => Buffer.from(JSON.stringify(o)).toString('base64url')
-  return `${part({ alg: 'RS256' })}.${part(claims)}.sig`
-}
-
-const GOOD = { iss: 'https://accounts.google.com', aud: CLIENT_ID, sub: '42', email: 'Ada@Example.com', email_verified: true, name: 'Ada', exp: 4_000_000_000 }
+const ENV = { COGNITO_DOMAIN: 'pool.auth.ap-south-1.amazoncognito.com', COGNITO_CLIENT_ID: 'client123', COGNITO_USER_POOL_ID: 'ap-south-1_abc', SESSION_SECRET: SECRET, FRONTEND_URL: 'https://edits.vyostra.com' }
 
 describe('signed tokens', () => {
   it('round-trips and rejects tampering', () => {
@@ -33,47 +32,45 @@ describe('safeNextPath', () => {
   })
 })
 
-describe('parseGoogleIdToken', () => {
-  it('accepts a verified account and lower-cases the email', () => {
-    expect(parseGoogleIdToken(idToken(GOOD), CLIENT_ID)).toEqual({ sub: '42', email: 'ada@example.com', name: 'Ada', picture: null })
-  })
-
-  it('rejects wrong audience, issuer, expiry or unverified email', () => {
-    expect(() => parseGoogleIdToken(idToken({ ...GOOD, aud: 'someone-else' }), CLIENT_ID)).toThrow()
-    expect(() => parseGoogleIdToken(idToken({ ...GOOD, iss: 'https://evil.example' }), CLIENT_ID)).toThrow()
-    expect(() => parseGoogleIdToken(idToken({ ...GOOD, exp: 1 }), CLIENT_ID)).toThrow()
-    expect(() => parseGoogleIdToken(idToken({ ...GOOD, email_verified: false }), CLIENT_ID)).toThrow()
-  })
-})
-
-describe('sessions', () => {
+describe('sign-in through the Vyostra account', () => {
   const saved = { ...process.env }
   beforeEach(() => {
-    Object.assign(process.env, { GOOGLE_CLIENT_ID: CLIENT_ID, GOOGLE_CLIENT_SECRET: 'shh', SESSION_SECRET: SECRET, FRONTEND_URL: 'https://site.example' })
+    Object.assign(process.env, ENV)
   })
   afterEach(() => {
     process.env = { ...saved }
   })
 
-  it('reads a valid session and ignores expired or forged ones', () => {
-    const user = { sub: '42', email: 'ada@example.com', name: 'Ada', picture: null }
-    expect(readSession(encodeSignedToken(SECRET, { ...user, exp: Date.now() + 60_000 }))).toEqual(user)
-    expect(readSession(encodeSignedToken(SECRET, { ...user, exp: Date.now() - 1 }))).toBeNull()
-    expect(readSession(encodeSignedToken('forged', { ...user, exp: Date.now() + 60_000 }))).toBeNull()
-    expect(readSession(undefined)).toBeNull()
-  })
-
-  it('starts sign-in with the site callback and a state cookie bound to the nonce', () => {
-    const start = startGoogleSignIn('/pricing')
+  it('sends people to the Vyostra Hosted UI with Google and a state bound to the cookie', () => {
+    const start = startSignIn('/pricing')
     const url = new URL(start.url)
-    expect(url.searchParams.get('redirect_uri')).toBe('https://site.example/api/auth/google/callback')
+    expect(url.host).toBe(ENV.COGNITO_DOMAIN)
+    expect(url.searchParams.get('identity_provider')).toBe('Google')
+    expect(url.searchParams.get('redirect_uri')).toBe('https://edits.vyostra.com/api/auth/callback')
     const state = decodeSignedToken(SECRET, start.stateCookie) as { nonce: string; next: string }
     expect(url.searchParams.get('state')).toBe(state.nonce)
     expect(state.next).toBe('/pricing')
   })
 
+  it('completes sign-in with a verified token and rejects a mismatched state', async () => {
+    const start = startSignIn('/account')
+    const nonce = new URL(start.url).searchParams.get('state') ?? ''
+    const result = await completeSignIn({ code: 'c', state: nonce, stateCookie: start.stateCookie, error: undefined })
+    expect(result.next).toBe('/account')
+    expect(readSession(result.sessionCookie)).toEqual({ sub: '42', email: 'ada@example.com', name: 'ada@example.com', picture: null })
+    await expect(completeSignIn({ code: 'c', state: 'wrong', stateCookie: start.stateCookie, error: undefined })).rejects.toThrow('expired')
+    expect(repo.exchangeCode).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores expired or forged sessions', () => {
+    const user = { sub: '42', email: 'ada@example.com', name: 'Ada', picture: null }
+    expect(readSession(encodeSignedToken(SECRET, { ...user, exp: Date.now() - 1 }))).toBeNull()
+    expect(readSession(encodeSignedToken('forged', { ...user, exp: Date.now() + 60_000 }))).toBeNull()
+    expect(readSession(undefined)).toBeNull()
+  })
+
   it('treats sign-in as off when not configured', () => {
-    delete process.env.GOOGLE_CLIENT_SECRET
-    expect(() => startGoogleSignIn(null)).toThrow('not set up')
+    delete process.env.COGNITO_CLIENT_ID
+    expect(() => startSignIn(null)).toThrow('not set up')
   })
 })

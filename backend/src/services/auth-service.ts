@@ -1,32 +1,31 @@
 import { optionalEnv } from '../lib/env.js'
 import { AppError } from '../lib/errors.js'
-import {
-  CALLBACK_PATH, DEFAULT_AFTER_SIGN_IN, GOOGLE_AUTH_URL, GOOGLE_ISSUERS, OAUTH_STATE_TTL_MS, SESSION_TTL_MS,
-} from '../lib/session-config.js'
+import { CALLBACK_PATH, DEFAULT_AFTER_SIGN_IN, OAUTH_SCOPES, OAUTH_STATE_TTL_MS, SESSION_TTL_MS } from '../lib/session-config.js'
 import { decodeSignedToken, encodeSignedToken, randomNonce } from '../lib/signed-token.js'
-import * as googleOAuthRepository from '../repositories/google-oauth-repository.js'
-import type { GoogleIdClaims, OAuthState, SessionClaims, SessionUser, SignInResult, SignInStart } from '../types/index.js'
+import * as vyostraAuthRepository from '../repositories/vyostra-auth-repository.js'
+import type { VyostraPool } from '../repositories/vyostra-auth-repository.js'
+import type { OAuthState, SessionClaims, SessionUser, SignInResult, SignInStart } from '../types/index.js'
 
-interface GoogleConfig {
-  clientId: string
-  clientSecret: string
+interface AuthConfig {
+  pool: VyostraPool
   sessionSecret: string
   redirectUri: string
 }
 
-/** Sign-in is available only when every value is configured; otherwise the site hides the button. */
-export function googleConfig(): GoogleConfig | null {
-  const clientId = optionalEnv('GOOGLE_CLIENT_ID')
-  const clientSecret = optionalEnv('GOOGLE_CLIENT_SECRET')
+/** Sign-in uses the shared Vyostra account. It is available only when every value is configured. */
+export function authConfig(): AuthConfig | null {
+  const domain = optionalEnv('COGNITO_DOMAIN')
+  const clientId = optionalEnv('COGNITO_CLIENT_ID')
+  const userPoolId = optionalEnv('COGNITO_USER_POOL_ID')
   const sessionSecret = optionalEnv('SESSION_SECRET')
   const siteUrl = optionalEnv('FRONTEND_URL')
-  if (!clientId || !clientSecret || !sessionSecret || !siteUrl) return null
-  return { clientId, clientSecret, sessionSecret, redirectUri: `${siteUrl.replace(/\/$/, '')}${CALLBACK_PATH}` }
+  if (!domain || !clientId || !userPoolId || !sessionSecret || !siteUrl) return null
+  return { pool: { domain, clientId, userPoolId }, sessionSecret, redirectUri: `${siteUrl.replace(/\/$/, '')}${CALLBACK_PATH}` }
 }
 
-function requireGoogleConfig(): GoogleConfig {
-  const config = googleConfig()
-  if (!config) throw new AppError('CONFIG_ERROR', 'Google sign-in is not set up yet.')
+function requireAuthConfig(): AuthConfig {
+  const config = authConfig()
+  if (!config) throw new AppError('CONFIG_ERROR', 'Sign-in is not set up yet.')
   return config
 }
 
@@ -36,18 +35,19 @@ export function safeNextPath(next: string | null | undefined): string {
   return next
 }
 
-export function startGoogleSignIn(next: string | null): SignInStart {
-  const config = requireGoogleConfig()
+/** Sends the visitor to the Vyostra sign-in page (Google), the same one vyostra.com uses. */
+export function startSignIn(next: string | null): SignInStart {
+  const config = requireAuthConfig()
   const state: OAuthState = { nonce: randomNonce(), next: safeNextPath(next), exp: Date.now() + OAUTH_STATE_TTL_MS }
   const params = new URLSearchParams({
-    client_id: config.clientId,
-    redirect_uri: config.redirectUri,
     response_type: 'code',
-    scope: 'openid email profile',
+    client_id: config.pool.clientId,
+    redirect_uri: config.redirectUri,
+    scope: OAUTH_SCOPES,
+    identity_provider: 'Google',
     state: state.nonce,
-    prompt: 'select_account',
   })
-  return { url: `${GOOGLE_AUTH_URL}?${params.toString()}`, stateCookie: encodeSignedToken(config.sessionSecret, state) }
+  return { url: `https://${config.pool.domain}/oauth2/authorize?${params.toString()}`, stateCookie: encodeSignedToken(config.sessionSecret, state) }
 }
 
 function readState(secret: string, cookie: string | undefined): OAuthState | null {
@@ -58,23 +58,6 @@ function readState(secret: string, cookie: string | undefined): OAuthState | nul
   return state.exp > Date.now() ? { nonce: state.nonce, next: state.next, exp: state.exp } : null
 }
 
-/** Pure: reads and checks ID-token claims. Signature checks are unnecessary for a token received directly from Google over TLS (OIDC Core 3.1.3.7). */
-export function parseGoogleIdToken(idToken: string, clientId: string, now: number = Date.now()): SessionUser {
-  const payload = idToken.split('.')[1]
-  let claims: Partial<GoogleIdClaims> = {}
-  try {
-    claims = JSON.parse(Buffer.from(payload ?? '', 'base64url').toString('utf8')) as Partial<GoogleIdClaims>
-  } catch (error) {
-    console.error('[auth] unreadable ID token', error)
-    throw new AppError('UNAUTHENTICATED', 'Google could not sign you in. Try again.')
-  }
-  const valid = GOOGLE_ISSUERS.includes(claims.iss ?? '') && claims.aud === clientId && (claims.exp ?? 0) * 1000 > now
-  if (!valid || typeof claims.sub !== 'string' || typeof claims.email !== 'string' || claims.email_verified !== true) {
-    throw new AppError('UNAUTHENTICATED', 'Google could not confirm this account. Try again.')
-  }
-  return { sub: claims.sub, email: claims.email.toLowerCase(), name: claims.name ?? claims.email, picture: claims.picture ?? null }
-}
-
 export interface CallbackInput {
   code: string | undefined
   state: string | undefined
@@ -82,24 +65,23 @@ export interface CallbackInput {
   error: string | undefined
 }
 
-export async function completeGoogleSignIn(input: CallbackInput): Promise<SignInResult> {
-  const config = requireGoogleConfig()
+export async function completeSignIn(input: CallbackInput): Promise<SignInResult> {
+  const config = requireAuthConfig()
   const state = readState(config.sessionSecret, input.stateCookie)
   if (input.error) throw new AppError('UNAUTHENTICATED', 'Sign-in was cancelled.')
   if (!state || !input.code || input.state !== state.nonce) {
     throw new AppError('UNAUTHENTICATED', 'That sign-in expired or came from another browser. Try again.')
   }
-  const idToken = await googleOAuthRepository.exchangeCodeForIdToken({
-    code: input.code, clientId: config.clientId, clientSecret: config.clientSecret, redirectUri: config.redirectUri,
-  })
-  const user = parseGoogleIdToken(idToken, config.clientId)
+  const idToken = await vyostraAuthRepository.exchangeCode(config.pool, input.code, config.redirectUri)
+  const identity = await vyostraAuthRepository.verifyIdToken(config.pool, idToken)
+  const user: SessionUser = { sub: identity.sub, email: identity.email, name: identity.name ?? identity.email, picture: null }
   const claims: SessionClaims = { ...user, exp: Date.now() + SESSION_TTL_MS }
   return { sessionCookie: encodeSignedToken(config.sessionSecret, claims), next: state.next }
 }
 
 /** The signed-in user for a session cookie, or null when absent, tampered with, expired or sign-in is off. */
 export function readSession(cookie: string | undefined): SessionUser | null {
-  const config = googleConfig()
+  const config = authConfig()
   const value = config && cookie ? decodeSignedToken(config.sessionSecret, cookie) : null
   if (typeof value !== 'object' || value === null) return null
   const claims = value as Partial<SessionClaims>
