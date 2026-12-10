@@ -10,4 +10,4 @@ lambda.zip
 .gstack/
 
 # Session handoff notes (lists infra IDs; repo is public)
-HANDOFF.md
+HANDOFF*.md
