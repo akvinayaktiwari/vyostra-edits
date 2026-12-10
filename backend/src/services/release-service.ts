@@ -5,7 +5,7 @@ import * as releaseRepository from '../repositories/release-repository.js'
 import { identify } from './access-service.js'
 import type { Credentials } from './access-service.js'
 import { getEntitlement } from './entitlement-service.js'
-import type { PublicRelease, ReleaseManifest } from '../types/index.js'
+import type { Entitlement, PublicRelease, ReleaseManifest } from '../types/index.js'
 
 export type Edition = keyof typeof RELEASE_MANIFESTS
 
@@ -25,6 +25,11 @@ export async function latestRelease(edition: Edition): Promise<PublicRelease | n
   return { version: manifest.version, tag: manifest.tag, edition: manifest.edition, published: manifest.published, files }
 }
 
+/** Pure: the engine zip is a Lifetime benefit. Monthly and Yearly get the Vyostra MCP instead. */
+export function canDownloadEngine(entitlement: Entitlement): boolean {
+  return entitlement.lifetime
+}
+
 async function findFile(name: string): Promise<ReleaseManifest['files'][number] | null> {
   const manifests = await Promise.all(Object.values(RELEASE_MANIFESTS).map((key) => releaseRepository.readManifest(key)))
   return manifests.flatMap((m) => m?.files ?? []).find((f) => f.name === name) ?? null
@@ -34,8 +39,8 @@ async function findFile(name: string): Promise<ReleaseManifest['files'][number] 
 export async function downloadLink(fileName: string, credentials: Credentials): Promise<string> {
   const email = await identify(credentials)
   if (!email) throw new AppError('UNAUTHENTICATED', 'Sign in to download Vyostra Edits.')
-  const { active } = await getEntitlement(email)
-  if (!active) throw new AppError('FORBIDDEN', 'Downloads are for Vyostra Edits owners.')
+  const entitlement = await getEntitlement(email)
+  if (!canDownloadEngine(entitlement)) throw new AppError('FORBIDDEN', 'The Vyostra Edits engine download is included with Lifetime.')
   const file = await findFile(fileName)
   if (!file) throw new AppError('NOT_FOUND', 'No such download.')
   return releaseRepository.signedDownloadUrl(file.key, DOWNLOAD_URL_TTL_S, file.name)

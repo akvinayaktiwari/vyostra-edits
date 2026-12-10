@@ -26,12 +26,12 @@ function SuccessView({ payment }: { payment: UseRazorpayPayment }): JSX.Element 
     <div className="text-center">
       <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
       <h2 className="mt-4 text-2xl font-semibold">You&apos;re in!</h2>
-      <p className="mt-2 text-sm text-muted">Your licence for {payment.result?.email}. Keep it safe, because you&apos;ll need it to sign in.</p>
+      <p className="mt-2 text-sm text-muted">Paid with {payment.result?.email}. Your purchase is linked to this Vyostra account. Here is your licence key for your records.</p>
       <button onClick={() => void copy()} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-brand bg-brand-soft px-4 py-3 font-mono text-lg font-semibold text-brand">
         {key} <Copy className="h-4 w-4" />
       </button>
       <p className="mt-1 h-4 text-xs text-emerald-600">{copied ? 'Copied' : ''}</p>
-      <a href="/docs" className="btn-dark mt-4 w-full">Install Vyostra Edits</a>
+      <a href="/download" className="btn-dark mt-4 w-full">Download Vyostra Edits</a>
       <a href="/account" className="mt-3 block text-sm text-muted underline underline-offset-4">See it on your Account page</a>
     </div>
   )

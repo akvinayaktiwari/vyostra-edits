@@ -12,3 +12,4 @@ lambda.zip
 # Session handoff notes (lists infra IDs; repo is public)
 HANDOFF*.md
 release/
+*.tsbuildinfo
