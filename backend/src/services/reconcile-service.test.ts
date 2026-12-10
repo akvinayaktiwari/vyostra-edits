@@ -10,7 +10,7 @@ const razorpay = {
   fetchSubscriptionLifecycle: vi.fn(),
   findSubscriptionPayment: vi.fn(),
 }
-const checkout = { fulfilPurchase: vi.fn(async () => ({})), endSubscription: vi.fn(async () => undefined) }
+const checkout = { fulfilPurchase: vi.fn(async () => ({})), endSubscription: vi.fn(async () => undefined), recordPeriodEnd: vi.fn(async () => undefined) }
 
 vi.mock('../repositories/purchase-repository.js', () => purchases)
 vi.mock('../repositories/razorpay-repository.js', () => razorpay)
@@ -48,11 +48,12 @@ describe('reconcilePayments', () => {
   it('confirms a charged subscription and ends one Razorpay reports as over', async () => {
     purchases.listPendingCheckouts.mockResolvedValue([{ providerId: 'sub_new', kind: 'subscription', createdAt: recent }])
     purchases.listWatchedSubscriptions.mockResolvedValue(['sub_old'])
-    razorpay.fetchSubscriptionLifecycle.mockImplementation(async (id: string) => ({ lifecycle: id === 'sub_new' ? 'live' : 'ended', paidCount: 1 }))
+    razorpay.fetchSubscriptionLifecycle.mockImplementation(async (id: string) => ({ lifecycle: id === 'sub_new' ? 'live' : 'ended', paidCount: 1, periodEnd: '2027-01-10T00:00:00.000Z' }))
     razorpay.findSubscriptionPayment.mockResolvedValue('pay_s')
     expect(await reconcilePayments(NOW)).toMatchObject({ confirmed: 1, ended: 1 })
     expect(checkout.fulfilPurchase).toHaveBeenCalledWith('sub_new', 'pay_s')
     expect(checkout.endSubscription).toHaveBeenCalledWith('sub_old')
+    expect(checkout.recordPeriodEnd).toHaveBeenCalledWith('sub_new', '2027-01-10T00:00:00.000Z')
   })
 
   it('counts a Razorpay error as failed and carries on with the rest', async () => {

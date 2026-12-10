@@ -87,6 +87,13 @@ export async function fulfilPurchase(providerId: string, paymentId: string): Pro
   return { ...purchase, status: 'paid', paymentId }
 }
 
+/** Keeps a subscription's paid-until date current, so /me and the licence check know when it lapses. */
+export async function recordPeriodEnd(providerId: string, periodEnd: string): Promise<void> {
+  const purchase = await purchaseRepository.getPurchase(providerId)
+  if (!purchase || purchase.status === 'created') return
+  await purchaseRepository.setPeriodEnd(providerId, purchase.email, periodEnd)
+}
+
 /** A subscription that Razorpay reports as over: the licence stops being listed as active. Idempotent. */
 export async function endSubscription(providerId: string): Promise<void> {
   const purchase = await purchaseRepository.getPurchase(providerId)

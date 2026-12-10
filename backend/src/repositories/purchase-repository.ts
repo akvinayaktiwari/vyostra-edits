@@ -108,7 +108,23 @@ export async function listOwnedPurchases(email: string): Promise<OwnedPurchase[]
     licenseKey: String(item.licenseKey),
     status: item.status as OwnedPurchase['status'],
     paidAt: typeof item.paidAt === 'string' ? item.paidAt : null,
+    periodEnd: typeof item.periodEnd === 'string' ? item.periodEnd : null,
   }))
+}
+
+/** Records the end of a subscription's paid period on both the purchase and the owner row. */
+export async function setPeriodEnd(providerId: string, email: string, periodEnd: string): Promise<void> {
+  const update = (Key: { pk: string; sk: string }) =>
+    getDynamoClient().send(
+      new UpdateCommand({
+        TableName: tableName(),
+        Key,
+        UpdateExpression: 'SET periodEnd = :end',
+        ConditionExpression: 'attribute_exists(pk)',
+        ExpressionAttributeValues: { ':end': periodEnd },
+      })
+    )
+  await Promise.all([update(purchaseKey(providerId)), update(ownerKey(email, providerId))])
 }
 
 // Watch lists for the reconcile job, so payments are confirmed by asking Razorpay rather than by a webhook:

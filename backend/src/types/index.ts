@@ -153,13 +153,18 @@ export interface OwnedPurchase {
   licenseKey: string
   status: PurchaseStatus
   paidAt: string | null
+  /** Subscriptions only: end of the paid period (ISO), kept up to date by the reconcile job. */
+  periodEnd?: string | null
 }
 
 export interface MeResponse {
   signInAvailable: boolean
   user: SessionUser | null
   lifetime: boolean
+  plan: ActivePlan | null
   purchases: OwnedPurchase[]
+  /** Viewer country from CloudFront, so the site picks INR (Razorpay) for India like Orion does. */
+  country: string | null
 }
 
 export interface SignInStart {
@@ -181,9 +186,93 @@ export interface PendingCheckout {
 
 export type SubscriptionLifecycle = 'pending' | 'live' | 'ended'
 
+export interface SubscriptionState {
+  lifecycle: SubscriptionLifecycle
+  paidCount: number
+  /** End of the current billing period (ISO), from Razorpay's current_end. */
+  periodEnd: string | null
+}
+
 export interface ReconcileSummary {
   confirmed: number
   ended: number
   abandoned: number
   failed: number
+}
+
+/** A running subscription as the site and the app see it (Orion's `plan` on /me). */
+export interface ActivePlan {
+  plan: 'monthly' | 'yearly'
+  status: 'active' | 'cancelled'
+  /** When the paid period ends (ISO), or null until Razorpay reports it. */
+  periodEnd: string | null
+}
+
+/** What one Vyostra account may use: Lifetime, a running plan, or neither. */
+export interface Entitlement {
+  email: string
+  lifetime: boolean
+  plan: ActivePlan | null
+  /** True when the account may download and run Vyostra Edits right now. */
+  active: boolean
+}
+
+export type DeviceStatus = 'pending' | 'approved' | 'denied'
+
+/** One install or app sign-in waiting for approval in the browser. */
+export interface DeviceRequest {
+  userCode: string
+  secretHash: string
+  status: DeviceStatus
+  createdAt: string
+  expiresAt: number
+  email: string | null
+  /** The access token, kept only between approval and the client's next poll. */
+  pendingToken: string | null
+}
+
+export interface DeviceStart {
+  /** Opaque value the client polls with: `<userCode>.<secret>`. */
+  code: string
+  userCode: string
+  approveUrl: string
+  expiresIn: number
+  interval: number
+}
+
+export type DevicePoll = { status: 'pending' } | { status: 'approved'; token: string }
+
+/** The approve page's view of a request. */
+export interface DeviceView {
+  userCode: string
+  status: DeviceStatus | 'expired'
+  owner: boolean
+  email: string
+}
+
+export interface AccessTokenRecord {
+  tokenHash: string
+  email: string
+  source: 'device' | 'personal'
+  createdAt: string
+}
+
+export interface ReleaseFile {
+  name: string
+  size: number
+  /** Object key in the releases bucket. */
+  key: string
+}
+
+export interface ReleaseManifest {
+  version: string
+  tag: string
+  edition: 'desktop' | 'mcp'
+  published: string
+  files: ReleaseFile[]
+}
+
+/** The manifest as served: each file's url points at the gated download route. */
+export interface PublicRelease extends Omit<ReleaseManifest, 'files'> {
+  files: Array<{ name: string; size: number; url: string }>
 }

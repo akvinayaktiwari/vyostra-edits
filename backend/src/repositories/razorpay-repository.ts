@@ -1,6 +1,6 @@
 import { getRazorpayClient } from '../lib/clients.js'
 import { AppError } from '../lib/errors.js'
-import type { Currency, RazorpayOrder, RazorpaySubscriptionRef, SubscriptionLifecycle } from '../types/index.js'
+import type { Currency, RazorpayOrder, RazorpaySubscriptionRef, SubscriptionState } from '../types/index.js'
 
 // The Razorpay SDK rejects with a plain object ({ statusCode, error }), not an
 // Error, so String(err) would print "[object Object]". Normalise it here.
@@ -69,12 +69,13 @@ const LIVE_STATUSES: readonly string[] = ['active', 'authenticated', 'pending']
 const ENDED_STATUSES: readonly string[] = ['halted', 'cancelled', 'completed', 'expired']
 
 /** Where a subscription is in its life: not yet charged, charged and running, or over. */
-export async function fetchSubscriptionLifecycle(subscriptionId: string): Promise<{ lifecycle: SubscriptionLifecycle; paidCount: number }> {
+export async function fetchSubscriptionLifecycle(subscriptionId: string): Promise<SubscriptionState> {
   try {
     const sub = await getRazorpayClient().subscriptions.fetch(subscriptionId)
-    if (ENDED_STATUSES.includes(sub.status)) return { lifecycle: 'ended', paidCount: sub.paid_count }
+    const periodEnd = typeof sub.current_end === 'number' && sub.current_end > 0 ? new Date(sub.current_end * 1000).toISOString() : null
+    if (ENDED_STATUSES.includes(sub.status)) return { lifecycle: 'ended', paidCount: sub.paid_count, periodEnd }
     const charged = sub.paid_count > 0 && LIVE_STATUSES.includes(sub.status)
-    return { lifecycle: charged ? 'live' : 'pending', paidCount: sub.paid_count }
+    return { lifecycle: charged ? 'live' : 'pending', paidCount: sub.paid_count, periodEnd }
   } catch (error) {
     throw toProviderError('fetchSubscription', error)
   }

@@ -1,6 +1,6 @@
 import * as purchaseRepository from '../repositories/purchase-repository.js'
 import * as razorpayRepository from '../repositories/razorpay-repository.js'
-import { endSubscription, fulfilPurchase } from './checkout-service.js'
+import { endSubscription, fulfilPurchase, recordPeriodEnd } from './checkout-service.js'
 import type { PendingCheckout, ReconcileSummary } from '../types/index.js'
 
 // Confirms payments by asking Razorpay directly, on a schedule. This replaces the need for a
@@ -11,16 +11,23 @@ export const ABANDON_AFTER_MS = 48 * 60 * 60 * 1000
 
 type Outcome = 'confirmed' | 'waiting' | 'abandoned' | 'ended'
 
-async function paymentIdFor(pending: PendingCheckout): Promise<string | null> {
-  if (pending.kind === 'order') return razorpayRepository.findCapturedOrderPayment(pending.providerId)
-  const { lifecycle } = await razorpayRepository.fetchSubscriptionLifecycle(pending.providerId)
-  return lifecycle === 'live' ? razorpayRepository.findSubscriptionPayment(pending.providerId) : null
+interface PaymentFound {
+  paymentId: string | null
+  periodEnd: string | null
+}
+
+async function paymentFor(pending: PendingCheckout): Promise<PaymentFound> {
+  if (pending.kind === 'order') return { paymentId: await razorpayRepository.findCapturedOrderPayment(pending.providerId), periodEnd: null }
+  const { lifecycle, periodEnd } = await razorpayRepository.fetchSubscriptionLifecycle(pending.providerId)
+  if (lifecycle !== 'live') return { paymentId: null, periodEnd: null }
+  return { paymentId: await razorpayRepository.findSubscriptionPayment(pending.providerId), periodEnd }
 }
 
 async function checkPending(pending: PendingCheckout, now: number): Promise<Outcome> {
-  const paymentId = await paymentIdFor(pending)
+  const { paymentId, periodEnd } = await paymentFor(pending)
   if (paymentId) {
     await fulfilPurchase(pending.providerId, paymentId)
+    if (periodEnd) await recordPeriodEnd(pending.providerId, periodEnd)
     return 'confirmed'
   }
   if (now - Date.parse(pending.createdAt) <= ABANDON_AFTER_MS) return 'waiting'
@@ -29,7 +36,8 @@ async function checkPending(pending: PendingCheckout, now: number): Promise<Outc
 }
 
 async function checkSubscription(subscriptionId: string): Promise<Outcome> {
-  const { lifecycle } = await razorpayRepository.fetchSubscriptionLifecycle(subscriptionId)
+  const { lifecycle, periodEnd } = await razorpayRepository.fetchSubscriptionLifecycle(subscriptionId)
+  if (periodEnd) await recordPeriodEnd(subscriptionId, periodEnd)
   if (lifecycle !== 'ended') return 'waiting'
   await endSubscription(subscriptionId)
   return 'ended'
