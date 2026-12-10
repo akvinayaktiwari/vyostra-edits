@@ -22,13 +22,19 @@ function newPurchase(req: CheckoutRequest, providerId: string, kind: PurchaseRec
   }
 }
 
+/** Saves the purchase and puts it on the reconcile job's list, so it is confirmed even if the browser closes. */
+async function recordCheckout(purchase: PurchaseRecord): Promise<void> {
+  await purchaseRepository.savePurchase(purchase)
+  await purchaseRepository.savePendingCheckout({ providerId: purchase.providerId, kind: purchase.kind, createdAt: purchase.createdAt })
+}
+
 async function createLifetimeOrder(req: CheckoutRequest, keyId: string, countryHeader: string | null): Promise<CheckoutSession> {
   const snapshot = await getPricingSnapshot(countryHeader)
   const charge = lifetimeChargeFor(snapshot)
   const receipt = `vyo_${Date.now().toString(36)}`
   const notes = { plan: 'lifetime', email: req.email, usd: String(snapshot.lifetime.price) }
   const order = await razorpayRepository.createOrder(charge.amountMinor, charge.currency, receipt, notes)
-  await purchaseRepository.savePurchase(newPurchase(req, order.id, 'order', charge))
+  await recordCheckout(newPurchase(req, order.id, 'order', charge))
   return { kind: 'order', plan: 'lifetime', keyId, orderId: order.id, amountMinor: charge.amountMinor, currency: charge.currency, usd: snapshot.lifetime.price }
 }
 
@@ -39,7 +45,7 @@ async function createPlanSubscription(req: CheckoutRequest, keyId: string): Prom
   const snapshot = await getPricingSnapshot()
   const sub = await razorpayRepository.createSubscription(planId, { plan: req.plan, email: req.email })
   const charge: Charge = { amountMinor: amountMinorFor(req.plan, snapshot), currency: CURRENCY }
-  await purchaseRepository.savePurchase(newPurchase(req, sub.id, 'subscription', charge))
+  await recordCheckout(newPurchase(req, sub.id, 'subscription', charge))
   return { kind: 'subscription', plan: req.plan, keyId, subscriptionId: sub.id }
 }
 
@@ -76,7 +82,19 @@ export async function fulfilPurchase(providerId: string, paymentId: string): Pro
   }
   const owned = { providerId, plan: purchase.plan, licenseKey: purchase.licenseKey, status: 'paid' as const, paidAt: purchase.paidAt ?? paidAt }
   await purchaseRepository.saveOwnerLink(owned, purchase.email)
+  await purchaseRepository.deletePendingCheckout({ providerId, kind: purchase.kind, createdAt: purchase.createdAt })
+  if (purchase.kind === 'subscription') await purchaseRepository.watchSubscription(providerId)
   return { ...purchase, status: 'paid', paymentId }
+}
+
+/** A subscription that Razorpay reports as over: the licence stops being listed as active. Idempotent. */
+export async function endSubscription(providerId: string): Promise<void> {
+  const purchase = await purchaseRepository.getPurchase(providerId)
+  if (!purchase) return
+  await purchaseRepository.markCancelled(providerId)
+  const owned = { providerId, plan: purchase.plan, licenseKey: purchase.licenseKey, status: 'cancelled' as const, paidAt: purchase.paidAt ?? null }
+  await purchaseRepository.saveOwnerLink(owned, purchase.email)
+  await purchaseRepository.unwatchSubscription(providerId)
 }
 
 export async function verifyPayment(body: unknown): Promise<VerifyResult> {

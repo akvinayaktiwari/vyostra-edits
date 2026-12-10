@@ -1,8 +1,7 @@
 import { isValidHmac } from '../lib/crypto-utils.js'
 import { requireEnv } from '../lib/env.js'
 import { AppError } from '../lib/errors.js'
-import * as purchaseRepository from '../repositories/purchase-repository.js'
-import { fulfilPurchase } from './checkout-service.js'
+import { endSubscription, fulfilPurchase } from './checkout-service.js'
 import type { RazorpayWebhookEvent } from '../types/index.js'
 
 function parseEvent(rawBody: string): RazorpayWebhookEvent {
@@ -38,8 +37,7 @@ async function handlePaid(event: RazorpayWebhookEvent): Promise<void> {
 async function handleCancelled(event: RazorpayWebhookEvent): Promise<void> {
   const id = event.payload.subscription?.entity?.id
   if (!id) return
-  const existing = await purchaseRepository.getPurchase(id)
-  if (existing) await purchaseRepository.markCancelled(id)
+  await endSubscription(id)
 }
 
 export async function handleRazorpayWebhook(rawBody: string, signature: string | undefined): Promise<void> {
