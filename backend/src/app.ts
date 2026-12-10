@@ -7,6 +7,9 @@ import { checkoutRoutes } from './routes/checkout-routes.js'
 import { meRoutes } from './routes/me-routes.js'
 import { pricingRoutes } from './routes/pricing-routes.js'
 import { webhookRoutes } from './routes/webhook-routes.js'
+import { accountRoutes } from './routes/account-routes.js'
+import { downloadRoutes } from './routes/download-routes.js'
+import { licenseRoutes } from './routes/license-routes.js'
 
 export const app = new Hono()
 
@@ -19,6 +22,9 @@ app.route('/api/checkout', checkoutRoutes)
 app.route('/api/webhooks', webhookRoutes)
 app.route('/api/auth', authRoutes)
 app.route('/api/me', meRoutes)
+app.route('/api/account', accountRoutes)
+app.route('/api/download', downloadRoutes)
+app.route('/api/license', licenseRoutes)
 
 app.onError((error, c) => {
   if (error instanceof AppError) {
