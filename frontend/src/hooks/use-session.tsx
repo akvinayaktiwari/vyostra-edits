@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { fetchMe, signOut as apiSignOut } from '../services/api'
 import type { MeResponse } from '../types/account'
 
-const SIGNED_OUT: MeResponse = { signInAvailable: false, user: null, lifetime: false, purchases: [] }
+const SIGNED_OUT: MeResponse = { signInAvailable: false, user: null, lifetime: false, plan: null, purchases: [], country: null }
 
 interface SessionContextValue {
   me: MeResponse

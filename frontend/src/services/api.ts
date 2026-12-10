@@ -1,4 +1,4 @@
-import type { MeResponse } from '../types/account'
+import type { DeviceView, MeResponse, PublicRelease } from '../types/account'
 import type { ApiResult, CheckoutSession, PlanId, PricingSnapshot, VerifyResult } from '../types/pricing'
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? ''
@@ -45,4 +45,21 @@ export function signOut(): Promise<ApiResult<{ signedOut: boolean }>> {
 /** Full-page navigation target that starts sign-in with the Vyostra account (Google) and returns to `next`. */
 export function signInUrl(next: string): string {
   return `${API_URL}/api/auth/start?next=${encodeURIComponent(next)}`
+}
+
+export function fetchDevice(userCode: string): Promise<ApiResult<DeviceView>> {
+  return request<DeviceView>(`/api/download/device/${encodeURIComponent(userCode)}`, { cache: 'no-store' })
+}
+
+export function decideDevice(userCode: string, approve: boolean): Promise<ApiResult<DeviceView>> {
+  const action = approve ? 'approve' : 'deny'
+  return request<DeviceView>(`/api/download/device/${encodeURIComponent(userCode)}/${action}`, { method: 'POST' })
+}
+
+export function createInstallToken(): Promise<ApiResult<{ token: string }>> {
+  return request<{ token: string }>('/api/download/token', { method: 'POST' })
+}
+
+export function fetchLatestRelease(edition: 'mcp' | 'desktop'): Promise<ApiResult<PublicRelease>> {
+  return request<PublicRelease>(`/api/download/latest?edition=${edition}`, { cache: 'no-store' })
 }
