@@ -40,10 +40,10 @@ export const PRIVACY: LegalDoc = {
   title: 'Privacy Policy',
   updated: '9 December 2026',
   sections: [
-    { heading: 'What we collect', body: 'Your email address, your licence key, and payment records from Razorpay, such as payment ID, amount and status. We do not receive your card or UPI details. If you sign in with Google, we receive your name, email address and profile picture from Google. We keep them only in a signed cookie in your browser, and use the email to find your licence.' },
+    { heading: 'What we collect', body: 'Your email address, your licence key, and payment records from Razorpay, such as payment ID, amount and status. We do not receive your card or UPI details. If you sign in, you use your Vyostra account (Google sign-in through Vyostra). We receive your email address and name, keep them only in a signed cookie in your browser, and use the email to find your licence.' },
     { heading: 'What we do not collect', body: 'Your videos. Footage is processed on your computer and is never uploaded to us.' },
     { heading: 'How we use it', body: 'To deliver and verify your licence, provide support, and meet tax and accounting requirements.' },
-    { heading: 'Sharing', body: 'We share data only with the processors we need, such as Razorpay for payments, Google for sign-in and AWS for hosting. We never sell it.' },
+    { heading: 'Sharing', body: 'We share data only with the processors we need, such as Razorpay for payments, Google and AWS for sign-in, and AWS for hosting. We never sell it.' },
     { heading: 'Your rights', body: `To access or delete your data, email ${SUPPORT_EMAIL}.` },
   ],
 }
