@@ -9,7 +9,7 @@
 The landing site and checkout for Vyostra Edits, the AI video editor (MCP) for Claude and ChatGPT.<br />
 Give it a raw short clip and get back a finished Reel, Short or TikTok with motion graphics, sound effects and premium typography.
 
-[**Live site →**](https://d213be5ivniead.cloudfront.net)
+[**Live site →**](https://edits.vyostra.com)
 
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -97,7 +97,11 @@ the same Cognito user pool and Google button as vyostra.com.
 2. `GET /api/auth/callback` checks the state, exchanges the code with Cognito, verifies the ID token against the pool's
    published keys (`aws-jwt-verify`), and sets an HttpOnly, Secure, SameSite=Lax session cookie for 30 days.
    It then returns to `next`, which may only be a path on the same site.
-3. `GET /api/me` → `{ signInAvailable, user, lifetime, purchases }`. `POST /api/auth/logout` clears the cookie.
+3. `GET /api/me` → `{ signInAvailable, user, lifetime, plan, purchases, country }`. `plan` is a running subscription
+   (`{ plan, status: active|cancelled, periodEnd }`). `POST /api/auth/logout` clears the cookie.
+4. `GET /api/account/buy?plan=monthly|yearly` (Lifetime when omitted) is the deep link for Buy buttons and emails.
+   Signed out, it goes to sign-in and comes back. If the account already owns Lifetime, it goes to `/account`.
+   Otherwise it goes to `/?pay=<plan>`, which opens checkout.
 
 When a purchase is paid, an `OWNER#<email>` row is written, and the Account page reads it with one Query.
 
@@ -111,12 +115,36 @@ When a purchase is paid, an `OWNER#<email>` row is written, and the Account page
    Razorpay account as Vyostra, with nothing to configure per product. (`POST /api/webhooks/razorpay` still exists if
    you ever want push updates; it's optional.)
 
+## Licences, installs and downloads
+
+This works like OrionEdits: the installer or the MCP app gets a token through a browser approval, and that token
+unlocks downloads and the licence check. Owner means Lifetime, or a subscription inside the period already paid for.
+
+| Endpoint | Who calls it | What it does |
+|---|---|---|
+| `POST /api/download/device/start` | installer / MCP app | → `{ code, userCode, approveUrl, expiresIn: 600, interval: 3 }`. Open `approveUrl` in the browser |
+| `GET /api/download/device/poll?code=` | installer / MCP app | `202` pending, `200 { token }` once (then the request is gone), `403` declined, `410` expired |
+| `GET /api/download/device/:userCode` | `/approve` page | the code, its state and whether the signed-in account is an owner |
+| `POST /api/download/device/:userCode/approve` / `deny` | `/approve` page | owners only; each request is decided once |
+| `POST /api/download/token` | `/download` page | a personal token, shown once, that skips the approval step |
+| `GET /api/license` (`Authorization: Bearer <token>`) | MCP app | `{ email, lifetime, plan, active }`, or `401` |
+| `GET /api/download/latest?edition=mcp\|desktop` | anyone | the release manifest, or `404` before the first release |
+| `GET /api/download/file/:name?t=<token>` | installer / browser | owners get a `302` to a 5-minute signed S3 link; others get `401`/`403` |
+
+- The poll value is `<userCode>.<secret>`. The short code in the approve link can't collect the token by itself.
+- Tokens start with `vye_` and are stored only as SHA-256 hashes. Approval requests expire through DynamoDB TTL.
+- **Publishing a release:** upload the files to the private `RELEASES_BUCKET`, then put `latest-mcp.json` (or `latest.json`
+  for the desktop app) at the bucket root:
+  `{ "version": "0.1.0", "tag": "v0.1.0", "edition": "mcp", "published": "<ISO date>", "files": [{ "name": "…-mac-arm64.zip", "size": 123, "key": "updates/mcp/…-mac-arm64.zip" }] }`.
+  The Download page and `/api/download/latest` pick it up immediately.
+
 ## Deployment (AWS)
 
 ```
 Browser → CloudFront ─┬─ /*      → S3 (private, Origin Access Control)
                       └─ /api/*  → Lambda Function URL → DynamoDB
 EventBridge (every 10 min) ──────────→ same Lambda → asks Razorpay about pending payments
+Lambda ─→ S3 releases bucket (private; signed 5-minute download links)
 ```
 
 - **Frontend:** build with `VITE_API_URL=""` so API calls go to the same domain, then sync `frontend/dist` to S3.
@@ -139,7 +167,9 @@ EventBridge (every 10 min) ──────────→ same Lambda → ask
 - [ ] Set `LAUNCH_ENDS_AT` to turn on the countdown and the launch-offer popup
 - [x] Sign-in with the shared Vyostra account, session cookie, `/api/me` and Account page
 - [x] Payments confirmed by a schedule, with no webhook
-- [ ] Move to edits.vyostra.com (the certificate is requested; DNS at Hostinger)
+- [x] Device approval, licence check, install tokens and gated downloads (Orion parity)
+- [ ] Publish the first Vyostra Edits MCP release to the releases bucket
+- [x] Move to edits.vyostra.com
 - [ ] Edits app client in the Vyostra user pool, and the `COGNITO_*` variables on the Lambda
 - [ ] Point `INSTALL_COMMANDS` in `frontend/src/content/site-content.ts` at the real installer URLs
 - [ ] Email the licence key after payment (e.g. SES); for now it's shown on screen and stored
