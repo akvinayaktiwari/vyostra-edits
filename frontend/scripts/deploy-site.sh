@@ -45,7 +45,7 @@ publish_function() {
   local etag
   etag=$(aws cloudfront describe-function --name "$CLOUDFRONT_FUNCTION_NAME" --query ETag --output text)
   etag=$(aws cloudfront update-function --name "$CLOUDFRONT_FUNCTION_NAME" --if-match "$etag" \
-    --function-config "Comment=Site router: slash URLs, app shell, real 404,Runtime=cloudfront-js-2.0" \
+    --function-config "Comment=Site router: slash URLs and app shell and real 404,Runtime=cloudfront-js-2.0" \
     --function-code fileb://dist-edge/site-router.js --query ETag --output text)
   aws cloudfront publish-function --name "$CLOUDFRONT_FUNCTION_NAME" --if-match "$etag" --query 'FunctionSummary.Status' --output text
 }
