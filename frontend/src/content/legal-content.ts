@@ -38,12 +38,13 @@ export const REFUND: LegalDoc = {
 
 export const PRIVACY: LegalDoc = {
   title: 'Privacy Policy',
-  updated: '9 December 2026',
+  updated: '11 December 2026',
   sections: [
     { heading: 'What we collect', body: 'Your email address, your licence key, and payment records from Razorpay, such as payment ID, amount and status. We do not receive your card or UPI details. If you sign in, you use your Vyostra account (Google sign-in through Vyostra). We receive your email address and name, keep them only in a signed cookie in your browser, and use the email to find your licence.' },
+    { heading: 'Advertising measurement', body: 'This site uses the Meta Pixel, which sets cookies and tells Meta (Facebook and Instagram) when you visit a page, open checkout or complete a purchase, so we can measure and improve our ads. We do not send your email or payment details to Meta. You can control ad personalisation in your Facebook or Instagram ad settings, or block third-party cookies in your browser.' },
     { heading: 'What we do not collect', body: 'Your videos. Footage is processed on your computer and is never uploaded to us.' },
     { heading: 'How we use it', body: 'To deliver and verify your licence, provide support, and meet tax and accounting requirements.' },
-    { heading: 'Sharing', body: 'We share data only with the processors we need, such as Razorpay for payments, Google and AWS for sign-in, and AWS for hosting. We never sell it.' },
+    { heading: 'Sharing', body: 'We share data only with the processors we need, such as Razorpay for payments, Google and AWS for sign-in, AWS for hosting, and Meta for ad measurement. We never sell it.' },
     { heading: 'Your rights', body: `To access or delete your data, email ${SUPPORT_EMAIL}.` },
   ],
 }
