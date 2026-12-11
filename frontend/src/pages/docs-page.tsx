@@ -1,4 +1,6 @@
-import { useEffect } from 'react'
+import { PageMeta } from '../components/seo/page-meta'
+import { DOCS_PAGE } from '../content/page-registry'
+import { breadcrumbNode } from '../lib/structured-data'
 import { INSTALL_COMMANDS, SKILL_HIGHLIGHTS, SUPPORT_EMAIL } from '../content/site-content'
 
 function Code({ children }: { children: string }): JSX.Element {
@@ -12,11 +14,9 @@ const TROUBLESHOOTING: ReadonlyArray<{ q: string; a: string }> = [
 ]
 
 export function DocsPage(): JSX.Element {
-  useEffect(() => {
-    document.title = 'Docs · Vyostra Edits'
-  }, [])
   return (
     <main className="mx-auto max-w-3xl px-5 py-20">
+      <PageMeta page={DOCS_PAGE} jsonLd={[breadcrumbNode([{ name: 'Home', path: '/' }, { name: 'Docs', path: DOCS_PAGE.path }])]} />
       <span className="text-[12px] font-medium uppercase">Docs</span>
       <h1 className="mt-5 text-5xl font-bold">Add Vyostra Edits to your AI app</h1>
       <section id="tutorial" className="mt-14">

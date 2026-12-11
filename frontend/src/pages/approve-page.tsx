@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { NoIndexMeta } from '../components/seo/no-index-meta'
 import { CheckCircle2, Loader2, ShieldAlert, XCircle } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { GoogleSignInButton } from '../components/ui/google-button'
@@ -78,12 +79,10 @@ export function ApprovePage(): JSX.Element {
   const { me, loading, signOut } = useSession()
   const code = new URLSearchParams(useLocation().search).get('code')
   const { view, error, busy, decide } = useDevice(code, Boolean(me.user))
-  useEffect(() => {
-    document.title = 'Approve install · Vyostra Edits'
-  }, [])
   const next = `/approve?code=${encodeURIComponent(code ?? '')}`
   return (
     <main className="mx-auto max-w-xl px-5 py-16 sm:py-20">
+      <NoIndexMeta title="Approve install" />
       <h1 className="text-[36px] font-medium tracking-[-0.03em]">Approve this install</h1>
       {!code ? <p className="mt-6 text-muted">This link has no code. Run the installer again.</p> : null}
       {code && loading ? <Loader2 className="mt-10 h-6 w-6 animate-spin text-muted" /> : null}

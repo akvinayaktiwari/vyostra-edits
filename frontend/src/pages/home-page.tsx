@@ -1,3 +1,7 @@
+import { PageMeta } from '../components/seo/page-meta'
+import { HOME_PAGE } from '../content/page-registry'
+import { FAQ } from '../content/site-content'
+import { faqPageNode, softwareApplicationNode } from '../lib/structured-data'
 import { BeforeAfterSection } from '../components/sections/before-after-section'
 import { CloneSection } from '../components/sections/clone-section'
 import { ClosingCta, FaqSection, InstallSection } from '../components/sections/closing-sections'
@@ -11,6 +15,7 @@ import { LayersCard, WordReveal } from '../components/sections/story-section'
 export function HomePage(): JSX.Element {
   return (
     <main>
+      <PageMeta page={HOME_PAGE} jsonLd={[softwareApplicationNode(), faqPageNode(FAQ, HOME_PAGE.path)]} />
       <HeroSection />
       <WordReveal />
       <LayersCard />

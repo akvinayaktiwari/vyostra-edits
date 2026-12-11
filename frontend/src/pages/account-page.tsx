@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { NoIndexMeta } from '../components/seo/no-index-meta'
 import { Check, Copy, Loader2, LogOut } from 'lucide-react'
 import { useLocation } from 'react-router-dom'
 import { GoogleSignInButton } from '../components/ui/google-button'
@@ -92,11 +93,9 @@ function SignedOut({ available, error }: { available: boolean; error: string | n
 export function AccountPage(): JSX.Element {
   const { me, loading, signOut } = useSession()
   const error = new URLSearchParams(useLocation().search).get('login_error')
-  useEffect(() => {
-    document.title = 'Your account · Vyostra Edits'
-  }, [])
   return (
     <main className="mx-auto max-w-2xl px-5 py-16 sm:py-20">
+      <NoIndexMeta title="Your account" />
       <h1 className="text-[40px] font-medium tracking-[-0.03em]">Your account</h1>
       {loading ? <Loader2 className="mt-10 h-6 w-6 animate-spin text-muted" /> : null}
       {!loading && me.user ? <div className="mt-8"><Profile user={me.user} onSignOut={() => void signOut()} />{me.plan ? <PlanNote plan={me.plan} /> : null}<Licences purchases={me.purchases} /></div> : null}
