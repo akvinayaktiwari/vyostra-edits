@@ -147,9 +147,14 @@ EventBridge (every 10 min) ──────────→ same Lambda → ask
 Lambda ─→ S3 releases bucket (private; signed 5-minute download links)
 ```
 
-- **Frontend:** build with `VITE_API_URL=""` so API calls go to the same domain, then sync `frontend/dist` to S3.
-  Hashed assets are cached for a year and `index.html` is served with `no-cache`.
-  A CloudFront viewer-request function rewrites paths without a file extension to `/index.html` for client-side routing.
+- **Frontend:** `cd frontend && VITE_API_URL="" npm run build && bash scripts/deploy-site.sh`.
+  The build prerenders every public page (listed once, in `src/content/page-registry.ts`) to static HTML,
+  and writes `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt`, `404.html` and `app-shell.html`.
+  It also generates the CloudFront function `dist-edge/site-router.js` from
+  `deploy/cloudfront/site-router.template.js`: it serves pages at their slash URL (`/docs` answers 301 → `/docs/`),
+  gives `/account`, `/approve` and `/download` the app shell, and gives unknown paths a real 404.
+  The deploy script reads the bucket and distribution from `frontend/.env.deploy` (gitignored).
+  Analytics: see [docs/analytics.md](docs/analytics.md).
 - **Backend:** `npm run build` bundles `backend/index.ts` into `backend/dist/index.js` for a Node 20 Lambda.
   It needs one DynamoDB table (`DYNAMODB_TABLE_PURCHASES`, partition key `pk`, sort key `sk`).
 

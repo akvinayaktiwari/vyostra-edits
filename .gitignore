@@ -13,3 +13,10 @@ lambda.zip
 HANDOFF*.md
 release/
 *.tsbuildinfo
+
+# Build outputs of the prerender
+dist-edge/
+.prerender-ssr/
+
+# Deploy settings (bucket and distribution ids)
+.env.deploy
