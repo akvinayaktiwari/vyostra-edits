@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { usePricing } from './use-pricing'
+import { trackPixel } from '../lib/meta-pixel'
 import type { PlanId, PricingSnapshot } from '../types/pricing'
 
 interface CheckoutContextValue {
@@ -18,7 +19,11 @@ export function CheckoutProvider({ children }: { children: ReactNode }): JSX.Ele
   const value: CheckoutContextValue = {
     pricing,
     openPlan,
-    openCheckout: setOpenPlan,
+    openCheckout: (plan: PlanId) => {
+      const value = plan === 'monthly' ? pricing.monthly : plan === 'yearly' ? pricing.yearly : pricing.lifetime.price
+      trackPixel('InitiateCheckout', { content_name: `Vyostra Edits ${plan}`, value, currency: 'USD' })
+      setOpenPlan(plan)
+    },
     closeCheckout: () => setOpenPlan(null),
   }
   return <CheckoutContext.Provider value={value}>{children}</CheckoutContext.Provider>

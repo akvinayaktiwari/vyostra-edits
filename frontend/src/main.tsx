@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { initMetaPixel, trackPixel } from './lib/meta-pixel'
 import { CheckoutModal } from './components/checkout-modal'
 import { OfferDialog } from './components/offer-dialog'
 import { SiteFooter } from './components/site-footer'
@@ -16,6 +18,17 @@ import { DocsPage } from './pages/docs-page'
 import { HomePage } from './pages/home-page'
 import { LegalPage } from './pages/legal-page'
 import './styles.css'
+
+/** Renders nothing: sends a Meta Pixel PageView on every route change (ViewContent on the home page). */
+function PixelPageViews(): null {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    initMetaPixel()
+    trackPixel('PageView')
+    if (pathname === '/') trackPixel('ViewContent', { content_name: 'Vyostra Edits', content_category: 'landing' })
+  }, [pathname])
+  return null
+}
 
 /** Renders nothing: opens checkout when the URL carries ?pay=<plan>. */
 function PayParam(): null {
@@ -41,6 +54,7 @@ function App(): JSX.Element {
           <Route path="*" element={<HomePage />} />
         </Routes>
         <SiteFooter />
+        <PixelPageViews />
         <PayParam />
         <CheckoutModal />
         <OfferDialog />
