@@ -34,7 +34,7 @@ export function DocsPage(): JSX.Element {
         <h2 className="text-2xl font-semibold">3. Make your first short</h2>
         <Code>Edit ~/Desktop/podcast.mp4 into a 9:16 short: cut the pauses, then add animated captions</Code>
         <p className="mt-4 text-muted">Claude saves the finished MP4 and tells you where; ask for another folder if you like. Keep asking for changes in chat.</p>
-        <p className="mt-4 text-muted">30 skills and 34 styles, including: {SKILL_HIGHLIGHTS.join(', ')}. In Claude Code, type /mcp__vyostra-edits to see them all as slash commands.</p>
+        <p className="mt-4 text-muted">31 skills and 35 styles, including: {SKILL_HIGHLIGHTS.join(', ')}. In Claude Code, type /mcp__vyostra-edits to see them all as slash commands.</p>
       </section>
       <section className="mt-12">
         <h2 className="text-2xl font-semibold">Troubleshooting</h2>

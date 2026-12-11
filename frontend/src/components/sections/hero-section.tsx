@@ -28,7 +28,7 @@ function Headline(): JSX.Element {
 const CHIPS: ReadonlyArray<{ label: string; color: 'violet' | 'orange' | 'pink' }> = [
   { label: 'Inside Claude or ChatGPT, via MCP', color: 'orange' },
   { label: 'Motion graphics, SFX, typography', color: 'violet' },
-  { label: '30 skills, 34 styles', color: 'pink' },
+  { label: '31 skills, 35 styles', color: 'pink' },
 ]
 
 function HeroActions(): JSX.Element {

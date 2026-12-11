@@ -31,7 +31,7 @@ function SkillCommands(): JSX.Element {
   return (
     <>
       <p className="mt-4 rounded-[12px] bg-brand-soft px-3.5 py-3 text-[14px] w-fit">Cut the pauses in ~/Desktop/take1.mov and add animated captions</p>
-      <p className="mt-4 text-[14px] text-muted">A few of the 30 skills you can ask for:</p>
+      <p className="mt-4 text-[14px] text-muted">A few of the 31 skills you can ask for:</p>
       <div className="mt-2 flex flex-wrap gap-1.5">{SKILL_HIGHLIGHTS.map((s) => <span key={s} className="rounded-md bg-brand-soft px-2 py-1 text-[13px]">{s}</span>)}</div>
     </>
   )

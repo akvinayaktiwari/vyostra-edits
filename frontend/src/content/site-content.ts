@@ -34,6 +34,8 @@ export interface Skill {
   name: string
   tagline: string
   isNew?: boolean
+  /** Shown first and large in the looks grid, and first in before/after. */
+  featured?: boolean
   gradient: string
   caption: string
   /** The unedited clip this skill's edit was made from: /videos/raw/<rawClip>.mp4 */
@@ -46,6 +48,7 @@ export interface Skill {
 
 /** Videos load from /videos/<slug>.mp4 when present (see public/videos/README.md). */
 export const SKILLS: readonly Skill[] = [
+  { slug: 'amber', name: 'Amber', tagline: '3D words stand behind your head, in a warm film glow', isNew: true, featured: true, gradient: 'from-amber-200 via-orange-500 to-stone-900', caption: 'weak coffee', rawClip: 'vortex', beforeText: 'Raw clip · 0:18', afterLen: '0:16' },
   { slug: 'marquee', name: 'Marquee', tagline: 'One giant word behind you on every phrase', isNew: true, gradient: 'from-amber-300 via-orange-500 to-rose-600', caption: 'every word', rawClip: 'marquee', beforeText: 'Raw clip · 0:15', afterLen: '0:12' },
   { slug: 'slice', name: 'Slice', tagline: 'Words between you and the wall, plus charts', gradient: 'from-zinc-700 via-stone-600 to-amber-700', caption: 'hooked', rawClip: 'slice', beforeText: 'Raw clip · 0:23', afterLen: '0:23' },
   { slug: 'vortex', name: 'Vortex', tagline: 'Glass ribbon and floating cards behind you', gradient: 'from-emerald-400 via-teal-700 to-zinc-900', caption: 'every day', rawClip: 'vortex', beforeText: 'Raw clip · 0:18', afterLen: '0:14' },
@@ -100,7 +103,7 @@ export interface FaqItem {
 
 export const FAQ: readonly FaqItem[] = [
   { q: 'What is Vyostra Edits?', a: 'An MCP for Claude and ChatGPT that turns your raw, unedited short clips into finished shorts: tight cuts, motion graphics, sound effects and premium typography. You add it to Claude Code, Claude Desktop or Codex (ChatGPT) once, and every video is made on your computer.' },
-  { q: 'What is an MCP, and why does Claude need one?', a: 'MCP (Model Context Protocol) is how AI apps plug into tools. On its own, Claude can describe an edit but cannot make one. The Vyostra Edits MCP gives it a renderer, 30 editing skills and 34 ready styles.' },
+  { q: 'What is an MCP, and why does Claude need one?', a: 'MCP (Model Context Protocol) is how AI apps plug into tools. On its own, Claude can describe an edit but cannot make one. The Vyostra Edits MCP gives it a renderer, 31 editing skills and 35 ready styles.' },
   { q: 'How do I add Vyostra Edits to Claude or ChatGPT?', a: 'Paste one line into Claude Code or Codex, or run the installer for your system. Then approve in your browser with the email you bought with. The Install section above has the exact steps.' },
   { q: 'Does it work with ChatGPT?', a: 'Yes, through Codex, which comes with paid ChatGPT plans.' },
   { q: 'Do I need the Vyostra Edits desktop app?', a: 'No. Everything happens inside the AI app you already use.' },
@@ -130,9 +133,9 @@ export const INSTALL_STEPS: readonly InstallStep[] = [
   { title: 'Ask for an edit', body: 'Give Claude or Codex your raw, unedited clip and say what you want, like you would to an editor. You get an MP4 ready to post.' },
 ]
 
-/** A few of the 30 real skills in the MCP, by their plain names. */
+/** A few of the 31 real skills in the MCP, by their plain names. */
 export const SKILL_HIGHLIGHTS: readonly string[] = [
-  'Animated captions', '51 video effects', 'Talking-head edit', 'Stat chart', '3D map route', 'Timeline',
+  'Amber 3D titles', 'Animated captions', '51 video effects', 'Talking-head edit', 'Stat chart', '3D map route', 'Timeline',
   'App mockup', 'Screen zoom', 'Countdown', 'Lower thirds', 'Voiceover', 'Short-form video',
 ]
 

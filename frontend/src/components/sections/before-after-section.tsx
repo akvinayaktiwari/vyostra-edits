@@ -7,7 +7,9 @@ function Tabs({ active, onPick }: { active: number; onPick: (i: number) => void 
   return (
     <div className="flex flex-wrap justify-center gap-1 rounded-[22px] bg-white p-1.5 shadow-[0_0_0_1px_rgba(15,15,15,0.08)]">
       {SKILLS.map((s, i) => (
-        <button key={s.slug} onClick={() => onPick(i)} className={`h-[44px] rounded-full px-3.5 text-[15px] transition ${i === active ? 'bg-ink text-white' : 'text-ink/60 hover:text-ink'}`}>{s.name}</button>
+        <button key={s.slug} onClick={() => onPick(i)} className={`h-[44px] rounded-full px-3.5 text-[15px] transition ${i === active ? 'bg-ink text-white' : 'text-ink/60 hover:text-ink'}`}>
+          {s.name}{s.featured ? <span aria-label="new" className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand align-middle" /> : null}
+        </button>
       ))}
     </div>
   )
