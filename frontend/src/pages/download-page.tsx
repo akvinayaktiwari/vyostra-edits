@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { NoIndexMeta } from '../components/seo/no-index-meta'
 import { Check, Copy, Download, KeyRound, Loader2 } from 'lucide-react'
 import { GoogleSignInButton } from '../components/ui/google-button'
 import { useCheckout } from '../hooks/use-checkout'
 import { useSession } from '../hooks/use-session'
 import { createInstallToken, fetchLatestRelease } from '../services/api'
 import type { PublicRelease } from '../types/account'
+import { trackEvent } from '../lib/analytics'
 
 const CARD = 'mt-8 rounded-2xl bg-white p-6 shadow-[0_0_0_1px_rgba(15,15,15,0.08)]'
 const mb = (bytes: number) => `${Math.round(bytes / 1048576)} MB`
@@ -20,7 +22,7 @@ function ReleaseCard({ release }: { release: PublicRelease | null }): JSX.Elemen
       <p className="text-[13px] text-muted">{date} · macOS 12+ · Windows 10+ · Claude Code</p>
       <ul className="mt-4 space-y-2">
         {release.files.map((f) => (
-          <li key={f.name}><a href={f.url} className="btn-light w-full justify-between gap-3"><span className="truncate">{f.name}</span><span className="flex items-center gap-2 text-muted">{mb(f.size)} <Download className="h-4 w-4" /></span></a></li>
+          <li key={f.name}><a href={f.url} onClick={() => trackEvent('file_download', { file_name: f.name })} className="btn-light w-full justify-between gap-3"><span className="truncate">{f.name}</span><span className="flex items-center gap-2 text-muted">{mb(f.size)} <Download className="h-4 w-4" /></span></a></li>
         ))}
       </ul>
     </div>
@@ -43,6 +45,7 @@ function CommandRow({ os, where, cmd }: { os: string; where: string; cmd: string
   const [copied, setCopied] = useState(false)
   async function copy(): Promise<void> {
     await navigator.clipboard.writeText(cmd).then(() => setCopied(true), (e: unknown) => console.warn('[download] clipboard', e))
+    trackEvent('copy_install_command', { os })
   }
   return (
     <li>
@@ -108,11 +111,11 @@ export function DownloadPage(): JSX.Element {
   const owner = me.lifetime
   const subscriber = !me.lifetime && me.plan !== null
   useEffect(() => {
-    document.title = 'Download · Vyostra Edits'
     void fetchLatestRelease('mcp').then((res) => setRelease(res.success ? res.data : null))
   }, [])
   return (
     <main className="mx-auto max-w-2xl px-5 py-16 sm:py-20">
+      <NoIndexMeta title="Download" />
       <h1 className="text-[40px] font-medium tracking-[-0.03em]">Add Vyostra Edits to your AI agent</h1>
       <p className="mt-3 text-muted">For Vyostra Edits owners. Downloads are tied to the Vyostra account you bought with.</p>
       {loading ? <Loader2 className="mt-10 h-6 w-6 animate-spin text-muted" /> : null}

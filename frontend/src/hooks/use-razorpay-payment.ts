@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { rememberPurchase } from '../lib/purchase-memory'
 import { loadRazorpay } from '../lib/razorpay-checkout'
-import { trackPixel } from '../lib/meta-pixel'
+import { planListPrice } from '../lib/pricing'
+import { trackPurchase } from '../lib/conversions'
 import type { RazorpayFailure, RazorpaySuccess } from '../lib/razorpay-checkout'
 import { startCheckout, verifyCheckout } from '../services/api'
 import type { CheckoutSession, PlanId, VerifyResult } from '../types/pricing'
@@ -46,10 +47,9 @@ export function useRazorpayPayment(): UseRazorpayPayment {
       if (!res.success) return fail(`${res.error} Your payment is safe: email us and we will sort it out.`)
       setResult(res.data)
       rememberPurchase()
-      const SUB_USD: Record<PlanId, number> = { monthly: 29, yearly: 99, lifetime: 29 }
-      const value = session.kind === 'order' ? session.amountMinor / 100 : SUB_USD[session.plan]
+      const value = session.kind === 'order' ? session.amountMinor / 100 : planListPrice(session.plan)
       const currency = session.kind === 'order' ? session.currency : 'USD'
-      trackPixel('Purchase', { value, currency, content_name: `Vyostra Edits ${session.plan}`, content_type: 'product' }, response.razorpay_payment_id)
+      trackPurchase({ transactionId: response.razorpay_payment_id, plan: session.plan, value, currency })
       setStage('success')
     } catch (err) {
       console.error('[checkout] verify failed', err)

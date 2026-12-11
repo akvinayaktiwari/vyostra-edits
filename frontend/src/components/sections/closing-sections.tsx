@@ -4,6 +4,7 @@ import { FAQ, INSTALL_COMMANDS, INSTALL_STEPS, REQUIREMENTS, SKILL_HIGHLIGHTS, S
 import { useCheckout } from '../../hooks/use-checkout'
 import { usd } from '../../lib/pricing'
 import { CenteredHeading, Clip, Eyebrow, Reveal } from '../ui/primitives'
+import { trackEvent } from '../../lib/analytics'
 
 type Os = keyof typeof INSTALL_COMMANDS
 
@@ -13,6 +14,7 @@ function InstallCommand(): JSX.Element {
   async function copy(): Promise<void> {
     try {
       await navigator.clipboard.writeText(INSTALL_COMMANDS[os])
+      trackEvent('copy_install_command', { os })
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1500)
     } catch (error) {
@@ -71,7 +73,7 @@ export function FaqSection(): JSX.Element {
       <div className="space-y-2">
         {FAQ.map((item, i) => (
           <div key={item.q} className="rounded-[16px] bg-white shadow-[0_0_0_1px_rgba(15,15,15,0.08)]">
-            <button onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[17px] transition-colors hover:bg-ink/[0.03]" aria-expanded={open === i}>
+            <button onClick={() => { if (open !== i) trackEvent('faq_open', { question: item.q }); setOpen(open === i ? null : i) }} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[17px] transition-colors hover:bg-ink/[0.03]" aria-expanded={open === i}>
               {item.q}<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-ink/5">{open === i ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}</span>
             </button>
             <div className={`grid transition-all duration-300 ${open === i ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}><p className="overflow-hidden px-6 text-[16px] leading-relaxed text-muted"><span className="block pb-6">{item.a}</span></p></div>

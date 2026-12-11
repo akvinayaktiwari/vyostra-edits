@@ -5,6 +5,7 @@ import { useCountdown } from '../hooks/use-countdown'
 import { useSession } from '../hooks/use-session'
 import { usd } from '../lib/pricing'
 import { hasPurchased, hasSeenOffer, rememberOfferSeen } from '../lib/purchase-memory'
+import { trackEvent } from '../lib/analytics'
 
 const OPEN_AFTER_MS = 3000
 
@@ -15,6 +16,7 @@ function useOfferTrigger(enabled: boolean): [boolean, () => void] {
     if (!enabled || hasPurchased() || hasSeenOffer()) return undefined
     const show = (): void => {
       rememberOfferSeen()
+      trackEvent('offer_dialog_view')
       setOpen(true)
     }
     const timer = window.setTimeout(show, Math.max(0, OPEN_AFTER_MS - performance.now()))
@@ -39,6 +41,7 @@ export function OfferDialog(): JSX.Element | null {
   const offer = pricing.lifetime
   const claim = (): void => {
     close()
+    trackEvent('offer_dialog_accept')
     openCheckout('lifetime')
   }
   return (
