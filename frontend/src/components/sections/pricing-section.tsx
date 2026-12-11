@@ -87,7 +87,7 @@ function LifetimePanel(): JSX.Element {
           <div className="mt-8 flex items-end gap-3"><s className="pb-2 text-[22px] text-soft">{usd(o.fullPrice)}</s><Price amount={o.price} unit="once" /></div>
           <div className="mt-6"><TierMeter offer={o} /></div>
           <button onClick={() => openCheckout('lifetime')} className="btn-dark mt-6 w-full">Claim Lifetime for {usd(o.price)}</button>
-          <p className="mt-4 text-center text-[14px]"><a href="/docs" className="hover:underline">Already bought? Download</a></p>
+          <p className="mt-4 text-center text-[14px]"><a href="/docs/" className="hover:underline">Already bought? Download</a></p>
           <p className="mt-1 text-center text-[14px] text-muted">Need help? Email <a href={`mailto:${SUPPORT_EMAIL}`} className="underline">{SUPPORT_EMAIL}</a></p>
         </div>
         <div className="p-6">

@@ -43,7 +43,7 @@ function HeroActions(): JSX.Element {
       <div className="mt-6 flex flex-wrap justify-center gap-2.5">
         <button onClick={() => openCheckout('lifetime')} className="btn-dark">Get Lifetime deal →</button>
         <a href="#mcp" className="btn-light">Add it to Claude or ChatGPT</a>
-        <a href="/docs#tutorial" className="btn-light">How to use</a>
+        <a href="/docs/#tutorial" className="btn-light">How to use</a>
       </div>
     </>
   )

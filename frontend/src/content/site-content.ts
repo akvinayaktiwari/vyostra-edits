@@ -152,8 +152,8 @@ export const REQUIREMENTS: readonly string[] = [
 ]
 
 export const FOOTER_LINKS: ReadonlyArray<{ heading: string; links: ReadonlyArray<{ label: string; href: string }> }> = [
-  { heading: 'Explore', links: [{ label: 'Docs: add it to your AI app', href: '/docs' }, { label: 'Skills', href: '/#skills' }, { label: 'Pricing', href: '/#pricing' }, { label: 'FAQ', href: '/#faq' }] },
-  { heading: 'Use cases', links: [{ label: 'AI reels editor', href: '/#skills' }, { label: 'Auto captions for video', href: '/#skills' }, { label: 'Edit like your favourite creator', href: '/#clone' }, { label: 'Remove silence and filler words', href: '/#demo' }, { label: 'Motion graphics from text', href: '/#skills' }] },
-  { heading: 'Works with', links: [{ label: 'Claude Code', href: '/docs#apps' }, { label: 'Claude Desktop', href: '/docs#apps' }, { label: 'Codex', href: '/docs#apps' }] },
-  { heading: 'Legal', links: [{ label: 'Terms of Service', href: '/terms' }, { label: 'Privacy Policy', href: '/privacy' }, { label: 'Refund Policy', href: '/refund' }] },
+  { heading: 'Explore', links: [{ label: 'Docs: add it to your AI app', href: '/docs/' }, { label: 'Skills and styles', href: '/skills/' }, { label: 'Pricing', href: '/pricing/' }, { label: 'What is a video editing MCP?', href: '/video-editing-mcp/' }, { label: 'FAQ', href: '/#faq' }] },
+  { heading: 'Use cases', links: [{ label: 'AI reels editor', href: '/use-cases/reels-editor/' }, { label: 'Auto captions for video', href: '/use-cases/auto-captions/' }, { label: 'Edit like your favourite creator', href: '/use-cases/edit-like-a-creator/' }, { label: 'Remove silence and filler words', href: '/use-cases/remove-silence-and-filler-words/' }, { label: 'Motion graphics from text', href: '/use-cases/motion-graphics-from-text/' }, { label: 'Podcast to Shorts', href: '/use-cases/podcast-to-shorts/' }] },
+  { heading: 'Works with', links: [{ label: 'Claude Code', href: '/claude-video-editor/' }, { label: 'Claude Desktop', href: '/claude-video-editor/' }, { label: 'ChatGPT (Codex)', href: '/chatgpt-video-editor/' }] },
+  { heading: 'Legal', links: [{ label: 'Terms of Service', href: '/terms/' }, { label: 'Privacy Policy', href: '/privacy/' }, { label: 'Refund Policy', href: '/refund/' }] },
 ]

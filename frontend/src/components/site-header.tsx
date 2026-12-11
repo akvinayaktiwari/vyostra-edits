@@ -7,14 +7,15 @@ import { usd } from '../lib/pricing'
 import { Logo } from './ui/primitives'
 
 const MENU_LINKS: ReadonlyArray<{ label: string; href: string }> = [
-  { label: 'The skills', href: '/#skills' },
+  { label: 'Skills and styles', href: '/skills/' },
+  { label: 'Use cases', href: '/use-cases/' },
   { label: 'Before and after', href: '/#before-after' },
   { label: 'Add it to Claude or ChatGPT', href: '/#mcp' },
   { label: 'Clone a creator', href: '/#clone' },
-  { label: 'Pricing', href: '/#pricing' },
+  { label: 'Pricing', href: '/pricing/' },
   { label: 'FAQ', href: '/#faq' },
-  { label: 'How to use', href: '/docs#tutorial' },
-  { label: 'Docs', href: '/docs' },
+  { label: 'How to use', href: '/docs/#tutorial' },
+  { label: 'Docs', href: '/docs/' },
 ]
 
 export function AnnouncementBar(): JSX.Element {
@@ -87,8 +88,8 @@ export function SiteHeader(): JSX.Element {
           {open ? <MenuSheet onPick={() => setOpen(false)} /> : null}
         </div>
         <nav className="hidden items-center gap-4 text-[15px] md:flex">
-          <a href="/docs#tutorial" className="hover:text-brand">How to use</a>
-          <a href="/docs" className="hover:text-brand">Docs</a>
+          <a href="/docs/#tutorial" className="hover:text-brand">How to use</a>
+          <a href="/docs/" className="hover:text-brand">Docs</a>
           <AccountNavLink />
         </nav>
       </div>
