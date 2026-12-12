@@ -41,7 +41,7 @@ function PageViews(): null {
     captureUtm(window.location.search)
   }, [])
   useEffect(() => {
-    initAnalytics()
+    initAnalytics(pathname)
     initMetaPixel()
     trackPageView(pathname, search, pageTitleFor(pathname))
     trackPixel('PageView')

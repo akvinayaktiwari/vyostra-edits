@@ -3,15 +3,27 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 type Spy = ReturnType<typeof vi.fn>
 
+/** Loads the tag on the home page and lets it finish starting. */
+function startTag(analytics: typeof import('./analytics')): void {
+  vi.useFakeTimers()
+  analytics.initAnalytics('/')
+  document.head.querySelector('script:last-of-type')?.dispatchEvent(new Event('load'))
+  vi.advanceTimersByTime(analytics.RELEASE_DELAY_MS)
+  vi.useRealTimers()
+}
+
 async function loadWithAnalyticsOn(): Promise<{ conversions: typeof import('./conversions'); analytics: typeof import('./analytics'); gtag: Spy; fbq: Spy }> {
   vi.resetModules()
   vi.stubEnv('DEV', false)
   vi.stubEnv('VITE_GA_MEASUREMENT_ID', 'G-TEST123')
   const gtag = vi.fn()
   const fbq = vi.fn()
-  Object.assign(window, { gtag, fbq })
+  Reflect.deleteProperty(window, 'gtag')
+  Object.assign(window, { fbq })
   const analytics = await import('./analytics')
   const conversions = await import('./conversions')
+  startTag(analytics)
+  Object.assign(window, { gtag }) // The tag is running now: watch what is sent from here on.
   return { conversions, analytics, gtag, fbq }
 }
 

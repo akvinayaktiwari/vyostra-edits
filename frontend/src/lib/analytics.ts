@@ -4,7 +4,10 @@
  *  - An unset VITE_GA_MEASUREMENT_ID is a clean no-op, so analytics can never break a build or deploy.
  *  - The tag loads from code, not index.html, because index.html is the prerender template: a tag there
  *    would ship in app-shell.html too, with no way to skip /account or /approve.
- *  - `send_page_view: false`: this is a SPA, so trackPageView() is the only thing that reports a view.
+ *  - trackPageView() is the only thing that reports a view. Google's tag also sends its own page_view the
+ *    moment its script starts, even with `send_page_view: false` (checked 2026-12-12), so the tag is held
+ *    off with Google's `ga-disable-<id>` switch until it has started. Our events wait in `pending` meanwhile.
+ *  - The tag is never loaded on untracked paths: its automatic hits would include the approval code.
  *  - Consent Mode v2 defaults mirror vyostra.com: first-party analytics on, every ad signal denied.
  *    GA4 is not used for ads (Meta Pixel is), so no ad storage is needed.
  */
@@ -44,19 +47,51 @@ function installGtag(w: GtagWindow): (...args: GtagCommand) => void {
   return gtag
 }
 
-/** Loads gtag.js once and configures it. Safe to call on every route change. */
-export function initAnalytics(): void {
+type EventCommand = Extract<GtagCommand, ['event', ...unknown[]]>
+
+/** Long enough for the tag to finish starting after `load`; releasing inside `load` itself is too early. */
+export const RELEASE_DELAY_MS = 100
+
+let released = false
+let pending: EventCommand[] = []
+
+function setTagDisabled(disabled: boolean): void {
+  Reflect.set(window, `ga-disable-${MEASUREMENT_ID}`, disabled)
+}
+
+function sendEvent(name: string, params: Record<string, unknown>): void {
+  if (released) (window as GtagWindow).gtag?.('event', name, params)
+  else pending.push(['event', name, params])
+}
+
+/** The tag has started: let it send, and hand over the events that waited. */
+function releaseTag(): void {
+  released = true
+  setTagDisabled(!isTrackedPath(window.location.pathname))
+  const waiting = pending
+  pending = []
+  waiting.forEach((command) => (window as GtagWindow).gtag?.(...command))
+}
+
+function loadTag(): void {
+  const script = document.createElement('script')
+  script.async = true
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`
+  script.onload = () => window.setTimeout(releaseTag, RELEASE_DELAY_MS)
+  document.head.appendChild(script)
+}
+
+/** Loads gtag.js once, on the first tracked page, and keeps it silent on untracked ones. Call on every route change. */
+export function initAnalytics(pathname: string): void {
   if (!isAnalyticsEnabled()) return
+  setTagDisabled(!released || !isTrackedPath(pathname))
   const w = window as GtagWindow
-  if (w.gtag) return
+  if (w.gtag || !isTrackedPath(pathname)) return
   const gtag = installGtag(w)
   gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' })
   gtag('js', new Date())
   gtag('config', MEASUREMENT_ID, { send_page_view: false })
-  const script = document.createElement('script')
-  script.async = true
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(MEASUREMENT_ID)}`
-  document.head.appendChild(script)
+  loadTag()
 }
 
 /** GA4 can't report on nested values, except the documented `items` array for ecommerce events. */
@@ -78,7 +113,7 @@ export function contentGroupFor(pathname: string): string {
  */
 export function trackPageView(pathname: string, search: string, title: string): void {
   if (!isAnalyticsEnabled() || !isTrackedPath(pathname)) return
-  ;(window as GtagWindow).gtag?.('event', 'page_view', {
+  sendEvent('page_view', {
     page_path: pathname,
     page_location: `${window.location.origin}${pathname}${utmQuery(search)}`,
     page_title: title,
@@ -88,7 +123,7 @@ export function trackPageView(pathname: string, search: string, title: string): 
 
 export function trackEvent(name: string, params: EventParams = {}): void {
   if (!isAnalyticsEnabled() || !isTrackedPath(window.location.pathname)) return
-  ;(window as GtagWindow).gtag?.('event', name, params)
+  sendEvent(name, params)
 }
 
 // ---- UTM attribution: kept for the session so a later purchase is credited to the ad that brought the visitor.
